@@ -5,6 +5,10 @@
 #include "CoreMinimal.h"
 #include "InteractableBase.h"
 #include "PuzzleInteractables.generated.h"
+enum class ERandomEvent : uint8;
+
+
+
 /**
  * 
  */
@@ -29,17 +33,22 @@ protected:
 	
 	UPROPERTY(VisibleAnywhere)
 	bool bIsDisrupted = false;
+	UPROPERTY(EditDefaultsOnly)
+	bool bHasRandomEvent = false;
 
 private:
 	UPROPERTY()
 	TObjectPtr<ACharacter> CachedPlayer;
 	
+	
 	UFUNCTION()
-	void InteractableDisrupt(const bool ToggleDisrupt);
+	void HandleEvent(const ERandomEvent SelEvent);
 	
 public:
-	virtual void Interactable_Implementation(AActor* InteractActor) override;
-	
+	UFUNCTION()
+	void ToggleDisrupt(const bool ToggleDisrupt);
 	UFUNCTION()
 	virtual void ExitFromInteractable();
+	virtual void Interactable_Implementation(AActor* InteractActor) override;
+	virtual void OnRandomEventStarted(const ERandomEvent SelEvent) {}
 };

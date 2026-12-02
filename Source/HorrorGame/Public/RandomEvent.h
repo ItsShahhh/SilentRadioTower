@@ -5,6 +5,6 @@
 UENUM(BlueprintType)
 enum class ERandomEvent : uint8
 {
-	Satllite UMETA(DisplayName = "Satllite"),
+	Satellite UMETA(DisplayName = "Satellite"),
 	Generator UMETA(DisplayName = "Generator"),
 };

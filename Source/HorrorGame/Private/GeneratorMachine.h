@@ -50,10 +50,7 @@ private:
 	void OnMouseClicked();
 	void CheckButtons(const FHitResult& HitResult);
 	
-	UFUNCTION()
-	void RandGeneratorPower(const ERandomEvent SelRanEvents);
-	
 public:
 	virtual void Interactable_Implementation(AActor* InteractActor) override;
-
+	virtual void OnRandomEventStarted(const ERandomEvent SelEvent) override;
 };

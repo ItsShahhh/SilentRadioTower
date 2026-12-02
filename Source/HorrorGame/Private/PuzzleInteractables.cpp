@@ -27,7 +27,13 @@ void APuzzleInteractables::BeginPlay()
 	
 	WorldSystem = GetWorld()->GetSubsystem<UWorldSystem>();
 	if (!ensureAlwaysMsgf(WorldSystem, TEXT("Failed To Get World System In Interactable Base"))) return;
-	WorldSystem->OnToggleDisrupt.AddDynamic(this, &APuzzleInteractables::InteractableDisrupt);
+	
+	if (bHasRandomEvent)
+	{
+		WorldSystem->OnUpdateRandomEvent.AddDynamic(this, &APuzzleInteractables::HandleEvent);
+	}
+	
+	WorldSystem->OnToggleDisrupt.AddDynamic(this, &APuzzleInteractables::ToggleDisrupt);
 }
 
 void APuzzleInteractables::Interactable_Implementation(AActor* InteractActor)
@@ -42,12 +48,17 @@ void APuzzleInteractables::ExitFromInteractable()
 	PC->UnInteractingMode();
 }
 
-void APuzzleInteractables::InteractableDisrupt(const bool ToggleDisrupt)
+void APuzzleInteractables::HandleEvent(const ERandomEvent SelEvent)
 {
-	bIsDisrupted = ToggleDisrupt;
-	
-	if (PC->bIsInteracting)
+	if (PC->CheckInteracting())
 	{
 		ExitFromInteractable();
 	}
+	
+	OnRandomEventStarted(SelEvent);
+}
+
+void APuzzleInteractables::ToggleDisrupt(const bool ToggleDisrupt)
+{
+	bIsDisrupted = ToggleDisrupt;
 }

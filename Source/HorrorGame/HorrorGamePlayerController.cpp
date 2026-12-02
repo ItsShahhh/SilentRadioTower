@@ -306,5 +306,16 @@ void AHorrorGamePlayerController::UnloadOption()
 	}
 	),
 	UnloadTimer,
-	false);
+	false
+	);
+}
+
+bool AHorrorGamePlayerController::CheckInteracting() const
+{
+	if (bIsInteracting)
+	{
+		return true;
+	}
+	
+	return false;
 }

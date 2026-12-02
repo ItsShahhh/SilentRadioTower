@@ -30,9 +30,6 @@ void AGeneratorMachine::BeginPlay()
 	ButtonsMap.Add(SmallButton1, false);
 	ButtonsMap.Add(SmallButton2, false);
 	ButtonsMap.Add(SmallButton3, false);
-	
-	if (!ensureMsgf(WorldSystem, TEXT("Failed To Get World System In Generator Machine"))) return;
-	WorldSystem->OnUpdateRandomEvent.AddDynamic(this, &AGeneratorMachine::RandGeneratorPower);
 }
 
 void AGeneratorMachine::Interactable_Implementation(AActor* InteractActor)
@@ -120,10 +117,12 @@ void AGeneratorMachine::CheckButtons(const FHitResult& HitResult)
 	ExitFromInteractable();
 }
 
-void AGeneratorMachine::RandGeneratorPower(const ERandomEvent SelRanEvents)
+void AGeneratorMachine::OnRandomEventStarted(const ERandomEvent SelEvent)
 {
-	if (SelRanEvents != ERandomEvent::Generator) return;
+	if (SelEvent != ERandomEvent::Generator) return;
 	
-	bIsDisrupted = false;
+	ToggleDisrupt(false);
+	
 	bCanPressed = true;
+	
 }

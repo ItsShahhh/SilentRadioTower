@@ -97,10 +97,11 @@ public:
 	void ToggleCrosshair(const bool bToggleCrosshair) const;
 	void InteractingMode(AActor* InteractingActor);
 	void UnInteractingMode();
+	bool CheckInteracting() const;
 	
 	float FinalSensValue = 1.0;
 	
-	bool bIsInteracting = false;
+	
 	
 private:
 	UFUNCTION()
@@ -135,4 +136,5 @@ private:
 	
 	bool bPauseMenu = false;
 	bool bAlreadyLoaded = false;
+	bool bIsInteracting = false;
 };

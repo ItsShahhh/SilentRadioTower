@@ -3,7 +3,6 @@
 
 #include "EnemyBase.h"
 #include "AIController.h"
-#include "WorldSystem.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "Kismet/GameplayStatics.h"
 

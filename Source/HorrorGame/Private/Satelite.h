@@ -40,13 +40,10 @@ private:
 	float SatelliteRotObj;
 	
 	void RotateValve(const FInputActionValue& Value);
-	
-	UFUNCTION()
-	void RandSatelliteRot(const ERandomEvent SelRanEvents);
 
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 	virtual void Interactable_Implementation(AActor* InteractActor) override;
-
+	virtual void OnRandomEventStarted(const ERandomEvent SelEvent) override;
 };

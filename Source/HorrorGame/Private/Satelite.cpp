@@ -20,9 +20,6 @@ ASatelite::ASatelite()
 void ASatelite::BeginPlay()
 {
 	Super::BeginPlay();
-	
-	if (!ensureMsgf(WorldSystem, TEXT("Failed To Get World System In Satellite"))) return;
-	WorldSystem->OnUpdateRandomEvent.AddDynamic(this, &ASatelite::RandSatelliteRot);
 }
 
 // Called every frame
@@ -68,13 +65,14 @@ void ASatelite::RotateValve(const FInputActionValue& Value)
 	}
 }
 
-void ASatelite::RandSatelliteRot(const ERandomEvent SelRanEvents)
+void ASatelite::OnRandomEventStarted(const ERandomEvent SelEvent)
 {
-	if (SelRanEvents != ERandomEvent::Satllite) return;
+	if (SelEvent != ERandomEvent::Satellite) return;
 	
-	bIsDisrupted = false;
+	ToggleDisrupt(false);
 	
 	const float RandSatelliteRot = FMath::RandRange(-180.0f, 180.0f);
 	SatelliteRotObj = FMath::TruncToFloat(RandSatelliteRot);
 	GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Green, FString::Printf(TEXT("%f"), SatelliteRotObj));
 }
+

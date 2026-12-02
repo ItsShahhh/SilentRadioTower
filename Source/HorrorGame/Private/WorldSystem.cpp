@@ -30,7 +30,6 @@ void UWorldSystem::InitiateRandomEvent()
 		
 			if (const ERandomEvent* SelRandEvent = GameSettings->RandomEventsMap.Find(RandomEvent))
 			{
-				//Disable Interaction If Random Event Is Running
 				OnToggleDisrupt.Broadcast(true);
 				
 				OnUpdateRandomEvent.Broadcast(*SelRandEvent);
