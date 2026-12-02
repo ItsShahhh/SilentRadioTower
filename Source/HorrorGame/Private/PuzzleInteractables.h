@@ -5,7 +5,6 @@
 #include "CoreMinimal.h"
 #include "InteractableBase.h"
 #include "PuzzleInteractables.generated.h"
-
 /**
  * 
  */
@@ -28,16 +27,19 @@ protected:
 	UPROPERTY()
 	TObjectPtr<AHorrorGamePlayerController> PC;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	float BlendSpeed = 1.0f;
-	
+	UPROPERTY(VisibleAnywhere)
+	bool bIsDisrupted = false;
+
 private:
 	UPROPERTY()
-	TObjectPtr<AActor> CachedActor;
+	TObjectPtr<ACharacter> CachedPlayer;
 	
-	FTimerHandle ObjectiveTimerHandle;
+	UFUNCTION()
+	void InteractableDisrupt(const bool ToggleDisrupt);
 	
 public:
 	virtual void Interactable_Implementation(AActor* InteractActor) override;
+	
+	UFUNCTION()
 	virtual void ExitFromInteractable();
 };

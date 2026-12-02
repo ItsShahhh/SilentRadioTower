@@ -90,12 +90,16 @@ void AHorrorGamePlayerController::SetupInputComponent()
 {
 	Super::SetupInputComponent();
 	
-
 	if (UEnhancedInputComponent* EnhancedInputComp = Cast<UEnhancedInputComponent>(InputComponent))
 	{
-		if (ensureAlwaysMsgf(TogglePause, TEXT("TogglePause is null")))
+		if (ensureMsgf(TogglePauseAction, TEXT("Failed To Get Toggle Pause Action in Player Controller")))
 		{
-			EnhancedInputComp->BindAction(TogglePause, ETriggerEvent::Started, this, &AHorrorGamePlayerController::TogglePauseMenu);
+			EnhancedInputComp->BindAction(TogglePauseAction, ETriggerEvent::Completed, this, &AHorrorGamePlayerController::TogglePauseMenu);
+		}
+		
+		if (ensureMsgf(ExitInteractAction, TEXT("Failed To Get Exit Interact Action in Player Controller")))
+		{
+			EnhancedInputComp->BindAction(ExitInteractAction, ETriggerEvent::Completed, this, &AHorrorGamePlayerController::UnInteractingMode);
 		}
 	}
 
@@ -103,7 +107,8 @@ void AHorrorGamePlayerController::SetupInputComponent()
 	if (IsLocalPlayerController())
 	{
 		// Add Input Mapping Context
-		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
+		Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer());
+		if (Subsystem)
 		{
 			for (UInputMappingContext* CurrentContext : DefaultMappingContexts)
 			{
@@ -192,27 +197,43 @@ void AHorrorGamePlayerController::ToggleWidget(const ESettingMenus CurrentMenus)
 	}
 }
 
-void AHorrorGamePlayerController::InteractingMode(AActor* InteractingActor, const float Blendspeed)
+void AHorrorGamePlayerController::InteractingMode(AActor* InteractingActor)
 {
 	if (!ensureAlwaysMsgf(InteractingActor, TEXT("Failed To Get Interacting Actor In Player Controller"))) return;
 	if (!ensureAlwaysMsgf(MyPawn, TEXT("Failed To Get Player Pawn In Player Controller"))) return;
+	if (!ensureMsgf(ExitMappingContext, TEXT("Failed To Get Exit Mapping Context In Player Controller"))) return;
+	if (!ensureMsgf(Subsystem, TEXT("Failed To Get Local Player Subsystem in Player Controller"))) return;
+	
+	CachedInteractActor = InteractingActor;
+	
+	Subsystem->AddMappingContext(ExitMappingContext, 10);
+	
+	bIsInteracting = true;
 	
 	//Change Camera View
-	SetViewTargetWithBlend(InteractingActor, Blendspeed, VTBlend_Linear);
+	SetViewTargetWithBlend(CachedInteractActor, BlendSpeed, VTBlend_Linear);
 	
 	//SWAP INPUT (Freeze Player, Wake Up Machine)
 	MyPawn->DisableInput(this);
-	InteractingActor->EnableInput(this);
+	CachedInteractActor->EnableInput(this);
 	
 	CachedCrosshairWidget->SetVisibility(ESlateVisibility::Collapsed);
 }
 
-void AHorrorGamePlayerController::UnInteractingMode(AActor* InteractingActor, const float Blendspeed)
+void AHorrorGamePlayerController::UnInteractingMode()
 {
-	if (!ensureAlwaysMsgf(InteractingActor, TEXT("Failed To Get Interacting Actor In Player Controller"))) return;
 	if (!ensureAlwaysMsgf(MyPawn, TEXT("Failed To Get Player Pawn In Player Controller"))) return;
+	if (!ensureMsgf(Subsystem, TEXT("Failed To Get Local Player Subsystem in Player Controller"))) return;
 	
-	SetViewTargetWithBlend(MyPawn, Blendspeed, VTBlend_Linear);
+	//If Cached Interact Actor Already Null That Mean Already Exit From Interacting Actor
+	//So Interactable Disrupt Will Run This Function Again
+	if (!CachedInteractActor) return;
+	
+	Subsystem->RemoveMappingContext(ExitMappingContext);
+	
+	bIsInteracting = false;
+	
+	SetViewTargetWithBlend(MyPawn, BlendSpeed, VTBlend_Linear);
 	
 	// Fixed Only Can Turn Camera Halfway Because Of Unlocking Mouse
 	// Lock the invisible mouse back to the center of the screen!
@@ -221,10 +242,12 @@ void AHorrorGamePlayerController::UnInteractingMode(AActor* InteractingActor, co
 	
 	bShowMouseCursor = false;
 	
-	InteractingActor->DisableInput(this);
+	CachedInteractActor->DisableInput(this);
 	MyPawn->EnableInput(this);
 	
 	CachedCrosshairWidget->SetVisibility(ESlateVisibility::Visible);
+	
+	CachedInteractActor = nullptr;
 }
 
 void AHorrorGamePlayerController::UIModes()

@@ -31,11 +31,14 @@ void AGeneratorMachine::BeginPlay()
 	ButtonsMap.Add(SmallButton2, false);
 	ButtonsMap.Add(SmallButton3, false);
 	
+	if (!ensureMsgf(WorldSystem, TEXT("Failed To Get World System In Generator Machine"))) return;
 	WorldSystem->OnUpdateRandomEvent.AddDynamic(this, &AGeneratorMachine::RandGeneratorPower);
 }
 
 void AGeneratorMachine::Interactable_Implementation(AActor* InteractActor)
 {
+	if (bIsDisrupted) return;
+	
 	Super::Interactable_Implementation(InteractActor);
 	
 	PC->bShowMouseCursor = true;
@@ -102,19 +105,25 @@ void AGeneratorMachine::CheckButtons(const FHitResult& HitResult)
 		}
 	}
 		
-	//Reset The Button TMap To Be Used Another Time
-	ButtonsMap.Empty();
-			
-	WorldSystem->InitiateRandomEvent();
+	//Reset All The Button TMap Boolean Back To False 
+	for (auto& Row : ButtonsMap)
+	{
+		if (Row.Value == true)
+		{
+			Row.Value = false;
+		}
+	}
+	
 	WorldSystem->OnUpdateLight.Broadcast(true);
+	WorldSystem->OnToggleDisrupt.Broadcast(false);
 			
 	ExitFromInteractable();
 }
 
 void AGeneratorMachine::RandGeneratorPower(const ERandomEvent SelRanEvents)
 {
-	if (SelRanEvents == ERandomEvent::Generator)
-	{
-		bCanPressed = true;
-	}
+	if (SelRanEvents != ERandomEvent::Generator) return;
+	
+	bIsDisrupted = false;
+	bCanPressed = true;
 }

@@ -20,18 +20,14 @@ void AEnemyBase::BeginPlay()
 	Super::BeginPlay();
 	
 	Player = UGameplayStatics::GetPlayerCharacter(GetWorld(), 0);
-	WorldSystem = GetWorld()->GetSubsystem<UWorldSystem>();
-	
-	checkf(Player, TEXT("Failed To Get Player Character In EnemyBase"));
-	checkf(WorldSystem, TEXT("Failed To Get World System In EnemyBase"));
+	if (!ensureMsgf(Player, TEXT("Failed To Get Player Character In EnemyBase"))) return;
 	
 	AIController = Cast<AAIController>(GetController());
-	
-	checkf(AIController,TEXT("Failed To Get AI Controller In EnemyBase"));
+	if (!ensureMsgf(AIController,TEXT("Failed To Get AI Controller In EnemyBase"))) return;
 	
 	BBComp = AIController->GetBlackboardComponent(); 
-	
-	checkf(BBComp,TEXT("Failed To Get BlackBoard In EnemyBase"));
+	if (!ensureMsgf(BBComp,TEXT("Failed To Get BlackBoard In EnemyBase"))) return;
+	bVision = BBComp->GetValueAsBool("bIsSneaked");
 }
 
 // Called every frame
@@ -39,17 +35,20 @@ void AEnemyBase::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 	
-	const FVector EnemLoc = GetActorLocation();
-	const FVector PlayerLoc = Player->GetActorLocation();
-			
-	const FVector DirArrow = ( EnemLoc - PlayerLoc ).GetSafeNormal(); 
-			
-	const float Dot = FVector::DotProduct(Player->GetActorForwardVector(), DirArrow);
-	GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Red, FString::Printf(TEXT("%f"), Dot));
-
-	if (Dot > 0.7f)
+	if (bVision)
 	{
-		BBComp->SetValueAsBool("bIsSpotted", true);
+		const FVector EnemLoc = GetActorLocation();
+		const FVector PlayerLoc = Player->GetActorLocation();
+			
+		const FVector DirArrow = ( EnemLoc - PlayerLoc ).GetSafeNormal(); 
+			
+		const float Dot = FVector::DotProduct(Player->GetActorForwardVector(), DirArrow);
+		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Red, FString::Printf(TEXT("%f"), Dot));
+
+		if (Dot > 0.7f)
+		{
+			BBComp->SetValueAsBool("bIsSpotted", true);
+		}
 	}
 }
 
@@ -57,4 +56,9 @@ void AEnemyBase::Tick(float DeltaTime)
 void AEnemyBase::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
+}
+
+void AEnemyBase::SetVision(const bool NewValue)
+{
+	bVision = NewValue;
 }

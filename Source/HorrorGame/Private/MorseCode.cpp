@@ -7,6 +7,7 @@
 #include "GeneratorMachine.h"
 #include "HorrorGamePlayerController.h"
 #include "MorseCodeNumberWidget.h"
+#include "WorldSystem.h"
 #include "Components/SpotLightComponent.h"
 #include "Components/TextBlock.h"
 #include "Components/WidgetComponent.h"
@@ -58,7 +59,6 @@ void AMorseCode::BeginPlay()
 	checkf(WidgetComp, TEXT("Failed To Get Widget Component In Morse Code"));
 	
 	MorseCodeNumberWidget = Cast<UMorseCodeNumberWidget>(WidgetComp->GetUserWidgetObject());
-	
 	checkf(MorseCodeNumberWidget, TEXT("Failed To Get Morse Code Number Widget In Morse Code"));
 	
 	RandomizeMorseCode();
@@ -81,7 +81,11 @@ void AMorseCode::RandomizeMorseCode()
 
 void AMorseCode::Interactable_Implementation(AActor* InteractActor)
 {
+	if (bIsDisrupted) return;
+	
 	Super::Interactable_Implementation(InteractActor);
+	
+	WorldSystem->InitiateRandomEvent();
 	
 	PC->bShowMouseCursor = true;
 		

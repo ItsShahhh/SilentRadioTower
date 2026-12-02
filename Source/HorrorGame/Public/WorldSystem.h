@@ -3,14 +3,13 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameplayTagContainer.h"
-#include "QuestData.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "WorldSystem.generated.h"
 
 enum class ERandomEvent : uint8;
 class UGameSettings;
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnToggleDisrupt, const bool, ToggleDisrupt);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnUpdateLight, const bool, ToggleLight);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnUpdateRandomEvent, const ERandomEvent, RandomEvent);
 /**
@@ -31,8 +30,8 @@ private:
 public:
 	FOnUpdateLight OnUpdateLight;
 	FOnUpdateRandomEvent OnUpdateRandomEvent;
+	FOnToggleDisrupt OnToggleDisrupt;
 	
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
-	
 	void InitiateRandomEvent();
 };

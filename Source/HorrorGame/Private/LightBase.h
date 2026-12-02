@@ -33,9 +33,6 @@ protected:
 	TObjectPtr<USpotLightComponent> LightComp;
 	
 private:
-	UPROPERTY()
-	TObjectPtr<UWorldSystem> WorldSystem;
-	
 	UFUNCTION()
 	void ToggleLight(const bool ToggleLight) const;
 	

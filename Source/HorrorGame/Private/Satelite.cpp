@@ -21,6 +21,7 @@ void ASatelite::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	if (!ensureMsgf(WorldSystem, TEXT("Failed To Get World System In Satellite"))) return;
 	WorldSystem->OnUpdateRandomEvent.AddDynamic(this, &ASatelite::RandSatelliteRot);
 }
 
@@ -32,6 +33,8 @@ void ASatelite::Tick(float DeltaTime)
 
 void ASatelite::Interactable_Implementation(AActor* InteractActor)
 {
+	if (bIsDisrupted) return;
+	
 	Super::Interactable_Implementation(InteractActor);
 	
 	//Now that EnableInput created the component, we cast it and bind.
@@ -58,10 +61,9 @@ void ASatelite::RotateValve(const FInputActionValue& Value)
 	//Multiply The Current Rotation Satelite By Valve Rotation
 	MainMesh->SetWorldRotation(FRotator(0.0f, ValveRotation, 0.0f));
 	
-	if (ValveRotation == SatelliteRotObj)
+	if (FMath::IsNearlyEqual(ValveRotation, SatelliteRotObj, ValveRotationSpeed))
 	{
-		WorldSystem->InitiateRandomEvent();
-		
+		WorldSystem->OnToggleDisrupt.Broadcast(false);
 		ExitFromInteractable();
 	}
 }
@@ -70,9 +72,9 @@ void ASatelite::RandSatelliteRot(const ERandomEvent SelRanEvents)
 {
 	if (SelRanEvents != ERandomEvent::Satllite) return;
 	
+	bIsDisrupted = false;
+	
 	const float RandSatelliteRot = FMath::RandRange(-180.0f, 180.0f);
 	SatelliteRotObj = FMath::TruncToFloat(RandSatelliteRot);
 	GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Green, FString::Printf(TEXT("%f"), SatelliteRotObj));
-	
-	MainMesh->SetRelativeRotation(FRotator(0.0f, SatelliteRotObj, 0.0f));
 }

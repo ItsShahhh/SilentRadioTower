@@ -33,7 +33,7 @@ protected:
 	TObjectPtr<UInputAction> ValveRotationAction;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	float ValveRotationSpeed = 5.0f;
+	float ValveRotationSpeed = 2.0f;
 	
 private:
 	float ValveRotation;

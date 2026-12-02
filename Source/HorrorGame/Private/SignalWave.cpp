@@ -4,7 +4,6 @@
 #include "SignalWave.h"
 #include "EnhancedInputComponent.h"
 #include "WorldSystem.h"
-#include "Components/ArrowComponent.h"
 
 // Sets default values
 ASignalWave::ASignalWave()
@@ -34,7 +33,11 @@ void ASignalWave::Tick(float DeltaTime)
 
 void ASignalWave::Interactable_Implementation(AActor* InteractActor)
 {
+	if (bIsDisrupted) return;
+	
 	Super::Interactable_Implementation(InteractActor);
+	
+	WorldSystem->InitiateRandomEvent();
 	
 	//Now that EnableInput created the component, we cast it and bind.
 	if (UEnhancedInputComponent* EnhancedInput = Cast<UEnhancedInputComponent>(this->InputComponent))

@@ -6,6 +6,7 @@
 #include "HorrorGamePlayerController.h"
 #include "WorldSystem.h"
 #include "Camera/CameraComponent.h"
+#include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
 
 APuzzleInteractables::APuzzleInteractables()
@@ -19,36 +20,34 @@ void APuzzleInteractables::BeginPlay()
 	Super::BeginPlay();
 	
 	PC = Cast<AHorrorGamePlayerController>(UGameplayStatics::GetPlayerController(this, 0));
+	if (!ensureAlwaysMsgf(PC, TEXT("Failed To Get Player Controller In Interactable Base"))) return;
+	
+	CachedPlayer = UGameplayStatics::GetPlayerCharacter(GetWorld(), 0);
+	if (!ensureAlwaysMsgf(CachedPlayer, TEXT("Failed To Get Player Controller In Interactable Base"))) return;
+	
 	WorldSystem = GetWorld()->GetSubsystem<UWorldSystem>();
+	if (!ensureAlwaysMsgf(WorldSystem, TEXT("Failed To Get World System In Interactable Base"))) return;
+	WorldSystem->OnToggleDisrupt.AddDynamic(this, &APuzzleInteractables::InteractableDisrupt);
 }
 
 void APuzzleInteractables::Interactable_Implementation(AActor* InteractActor)
 {
-	if (!IsValid(InteractActor)) return;
-	if (!ensureAlwaysMsgf(PC, TEXT("Failed To Get Player Controller In Interactable Base"))) return;
-	if (!ensureAlwaysMsgf(WorldSystem, TEXT("Failed To Get World System In Interactable Base"))) return;
-	
-	if (!CachedActor)
-	{
-		CachedActor = InteractActor;
-	}
-	
-	CachedActor->SetActorHiddenInGame(true);
-	
-	PC->InteractingMode(this, BlendSpeed);
-	
-	GetWorldTimerManager().SetTimer(ObjectiveTimerHandle, [this]
-	{
-		WorldSystem->InitiateRandomEvent();
-	},
-	1.0f,
-	false
-	);
+	CachedPlayer->SetActorHiddenInGame(true);
+	PC->InteractingMode(this);
 }
 
 void APuzzleInteractables::ExitFromInteractable()
 {
-	CachedActor->SetActorHiddenInGame(false);
+	CachedPlayer->SetActorHiddenInGame(false);
+	PC->UnInteractingMode();
+}
+
+void APuzzleInteractables::InteractableDisrupt(const bool ToggleDisrupt)
+{
+	bIsDisrupted = ToggleDisrupt;
 	
-	PC->UnInteractingMode(this, BlendSpeed);
+	if (PC->bIsInteracting)
+	{
+		ExitFromInteractable();
+	}
 }

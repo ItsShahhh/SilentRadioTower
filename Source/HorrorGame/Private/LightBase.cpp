@@ -28,8 +28,7 @@ void ALightBase::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	WorldSystem = GetWorld()->GetSubsystem<UWorldSystem>();
-	
+	UWorldSystem* WorldSystem = GetWorld()->GetSubsystem<UWorldSystem>();
 	checkf(WorldSystem, TEXT("Failed To Get World System In Light Base"))
 	
 	WorldSystem->OnUpdateLight.AddDynamic(this, &ALightBase::ToggleLight);

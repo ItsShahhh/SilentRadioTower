@@ -33,20 +33,20 @@ protected:
 private:
 	UPROPERTY()
 	TObjectPtr<ACharacter> Player;
-	
 	UPROPERTY()
 	TObjectPtr<AAIController> AIController;
-	
 	UPROPERTY()
 	TObjectPtr<UBlackboardComponent> BBComp;
 	
-	UPROPERTY()
-	TObjectPtr<UWorldSystem> WorldSystem;
-	
+	bool bVision = false;
+
 public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
 	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+	
+	void SetVision(const bool NewValue);
+	
 };

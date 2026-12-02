@@ -6,6 +6,7 @@
 #include "GameFramework/PlayerController.h"
 #include "HorrorGamePlayerController.generated.h"
 
+class UEnhancedInputLocalPlayerSubsystem;
 class UQuestWidget;
 class AHorrorCharacter;
 class UCrosshairWidget;
@@ -50,8 +51,14 @@ protected:
 	UPROPERTY()
 	TObjectPtr<UUserWidget> MobileControlsWidget;
 	
+	UPROPERTY(EditDefaultsOnly, Category="Input Components")
+	TObjectPtr<UInputAction>ExitInteractAction;
+	
+	UPROPERTY(EditDefaultsOnly, Category="Input Components")
+	TObjectPtr<UInputMappingContext>ExitMappingContext;
+	
 	UPROPERTY(EditDefaultsOnly, Category="User Widget")
-	TSubclassOf<UUserWidget> PauseClass;
+	TSubclassOf<UUserWidget>PauseClass;
 	
 	UPROPERTY(EditDefaultsOnly, Category="User Widget")
 	TSubclassOf<UUserWidget>CrosshairClass;
@@ -63,7 +70,10 @@ protected:
 	TSoftClassPtr<UUserWidget>OptionClass;
 	
 	UPROPERTY(EditDefaultsOnly, Category="Input Actions")
-	TObjectPtr<UInputAction>TogglePause;
+	TObjectPtr<UInputAction>TogglePauseAction;
+	
+	UPROPERTY(EditDefaultsOnly, Category= "Camera Speed")
+	float BlendSpeed = 1.0f;
 	
 	UPROPERTY(EditDefaultsOnly, Category="User Widget")
 	float UnloadTimer = 10.0f;
@@ -85,10 +95,12 @@ protected:
 
 public:
 	void ToggleCrosshair(const bool bToggleCrosshair) const;
-	void InteractingMode(AActor* InteractingActor,const float Blendspeed);
-	void UnInteractingMode(AActor* InteractingActor,const float Blendspeed);
+	void InteractingMode(AActor* InteractingActor);
+	void UnInteractingMode();
 	
 	float FinalSensValue = 1.0;
+	
+	bool bIsInteracting = false;
 	
 private:
 	UFUNCTION()
@@ -103,6 +115,8 @@ private:
 	void UnloadOption();
 	
 	UPROPERTY()
+	TObjectPtr<AActor> CachedInteractActor;
+	UPROPERTY()
 	TObjectPtr<UPauseMenuWidget> CachedPauseWidget;
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UOptionMenuWidget> CachedOptionWidget;
@@ -112,6 +126,8 @@ private:
 	TObjectPtr<UQuestWidget> CachedQuestWidget;
 	UPROPERTY()
 	TObjectPtr<APawn> MyPawn;
+	UPROPERTY()
+	TObjectPtr<UEnhancedInputLocalPlayerSubsystem> Subsystem;
 	
 	FInputModeGameAndUI UIMode;
 	FInputModeGameOnly GameMode;
