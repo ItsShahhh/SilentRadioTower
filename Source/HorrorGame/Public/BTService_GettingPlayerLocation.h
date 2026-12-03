@@ -21,6 +21,5 @@ protected:
 	FBlackboardKeySelector PlayerLocationKey;
 	
 private:
-	UPROPERTY()
-	TObjectPtr<ACharacter> Character;
+	TWeakObjectPtr<ACharacter>Character;
 };

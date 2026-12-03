@@ -17,10 +17,16 @@ void UBTService_CheckPlayerGaze::OnBecomeRelevant(UBehaviorTreeComponent& OwnerC
 {
 	Super::OnBecomeRelevant(OwnerComp, NodeMemory);
 	
-	AIC = OwnerComp.GetAIOwner();
-	if (!ensureAlwaysMsgf(AIC, TEXT("Failed To Get AI Controller In Check Player Gaze"))) return;
+	if (!AIController)
+	{
+		AIController = OwnerComp.GetAIOwner();
+	}
+	if (!ensureAlwaysMsgf(AIController, TEXT("Failed To Get AI Controller In Check Player Gaze"))) return;
 	
-	Enemy = Cast<AEnemyBase>(AIC->GetPawn());
+	if (!Enemy)
+	{
+		Enemy = Cast<AEnemyBase>(AIController->GetPawn());
+	}
 	if (!ensureAlwaysMsgf(Enemy, TEXT("Failed To Get Enemy In Check Player Gaze"))) return;
 	
 	Enemy->SetVision(true);
@@ -31,10 +37,16 @@ void UBTService_CheckPlayerGaze::OnCeaseRelevant(UBehaviorTreeComponent& OwnerCo
 {
 	Super::OnCeaseRelevant(OwnerComp, NodeMemory);
 	
-	AIC = OwnerComp.GetAIOwner();
-	if (!ensureAlwaysMsgf(AIC, TEXT("Failed To Get AI Controller In Check Player Gaze"))) return;
+	if (!AIController)
+	{
+		AIController = OwnerComp.GetAIOwner();
+	}
+	if (!ensureAlwaysMsgf(AIController, TEXT("Failed To Get AI Controller In Check Player Gaze"))) return;
 	
-	Enemy = Cast<AEnemyBase>(AIC->GetPawn());
+	if (!Enemy)
+	{
+		Enemy = Cast<AEnemyBase>(AIController->GetPawn());
+	}
 	if (!ensureAlwaysMsgf(Enemy, TEXT("Failed To Get Enemy In Check Player Gaze"))) return;
 	
 	Enemy->SetVision(false);

@@ -14,12 +14,17 @@ void UBTService_GettingPlayerLocation::TickNode(UBehaviorTreeComponent& OwnerCom
 	UBlackboardComponent* BBComp = OwnerComp.GetBlackboardComponent();
 	if (!BBComp) return;
 	
-	if (!Character)
+	ACharacter* Player = Character.Get();
+	
+	//If Player Still Null That Mean Player Doesn't Get Anything
+	//So It Will Set It Saved Weak Pointer and Get() Again For Player
+	if (!Player)
 	{
-		Character = UGameplayStatics::GetPlayerCharacter(GetWorld(), 0);
+		Player = UGameplayStatics::GetPlayerCharacter(GetWorld(), 0);
+		Character = Player;
 	}
 	
-	if (!IsValid(Character)) return;
+	if (!IsValid(Player)) return; 
 	
 	BBComp->SetValueAsVector(PlayerLocationKey.SelectedKeyName, Character->GetActorLocation());
 }

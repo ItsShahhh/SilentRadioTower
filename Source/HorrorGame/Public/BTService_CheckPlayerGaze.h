@@ -22,14 +22,11 @@ protected:
 	virtual void OnCeaseRelevant(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) override;
 	virtual void OnBecomeRelevant(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) override;
 	
-	UPROPERTY(EditAnywhere)
-	FBlackboardKeySelector BoolKey;
-	
 private:
 	bool bLastValue = false;
 	
 	UPROPERTY()
-	TObjectPtr<AAIController> AIC;
+	TObjectPtr<AAIController> AIController;
 	UPROPERTY()
 	TObjectPtr<AEnemyBase> Enemy;
 
