@@ -8,7 +8,7 @@
 class UCameraComponent;
 class UInputAction;
 class UMorseCodeNumberWidget;
-class USpotLightComponent;
+class UPointLightComponent;
 class UWidgetComponent;
 
 UENUM(BlueprintType)
@@ -42,7 +42,7 @@ protected:
 	virtual void BeginPlay() override;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
-	TObjectPtr<USpotLightComponent> MorseLight;
+	TObjectPtr<UPointLightComponent> MorseLight;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<UAudioComponent> LightQueueAudio;

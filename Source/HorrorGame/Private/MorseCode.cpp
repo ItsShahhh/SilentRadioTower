@@ -8,7 +8,7 @@
 #include "HorrorGamePlayerController.h"
 #include "MorseCodeNumberWidget.h"
 #include "WorldSystem.h"
-#include "Components/SpotLightComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/TextBlock.h"
 #include "Components/WidgetComponent.h"
 #include "Components/AudioComponent.h"
@@ -19,7 +19,7 @@ AMorseCode::AMorseCode()
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = false;
 	
-	MorseLight = CreateDefaultSubobject<USpotLightComponent>("MorseLight");
+	MorseLight = CreateDefaultSubobject<UPointLightComponent>("MorseLight");
 	MorseLight->SetupAttachment(MainMesh);
 	
 	LightQueueAudio = CreateDefaultSubobject<UAudioComponent>("LightQueueAudio");
