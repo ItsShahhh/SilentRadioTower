@@ -50,13 +50,14 @@ void ASatelite::RotateValve(const FInputActionValue& Value)
 	//Then Capped The Valve Rotation Using The Rotation Value That We Multiply and Added, Capped To Only -180 and 180
 	const float RotationValue = Value.Get<float>();
 	ValveRotation += RotationValue * ValveRotationSpeed;
+	GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Green, FString::Printf(TEXT("%f"), ValveRotation));
 	ValveRotation = FMath::Clamp(ValveRotation, -180.0f, 180.0f);
 	
 	//Multiply Valve Rotation By Rotation Value
-	ValveMesh->SetRelativeRotation(FRotator(0.0f, 0.0f , ValveRotation));
+	ValveMesh->SetRelativeRotation(FRotator(-180.0f, 0.0f , ValveRotation));
 	
 	//Multiply The Current Rotation Satelite By Valve Rotation
-	MainMesh->SetWorldRotation(FRotator(0.0f, ValveRotation, 0.0f));
+	MainMesh->SetRelativeRotation(FRotator(0.0f, ValveRotation, 0.0f));
 	
 	if (FMath::IsNearlyEqual(ValveRotation, SatelliteRotObj, ValveRotationSpeed))
 	{
