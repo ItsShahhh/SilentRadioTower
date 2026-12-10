@@ -8,7 +8,16 @@
 
 enum class ERandomEvent : uint8;
 class USpotLightComponent;
+class URectLightComponent;
+class ULightComponent;
 class UWorldSystem;
+
+UENUM()
+enum class ELightType : uint8 
+{
+	RectLight UMETA(DisplayName = "RectLight"),
+	SpotLight UMETA(DisplayName = "SpotLight"),
+};
 
 UCLASS()
 class ALightBase : public AActor
@@ -26,21 +35,29 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<USceneComponent> SceneComp;
 	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
-	TObjectPtr<UStaticMeshComponent> StaticMeshComp;
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<USpotLightComponent> SpotLightComp;
 	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
-	TObjectPtr<USpotLightComponent> LightComp;
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<URectLightComponent> RectLightComp;
 	
+	UPROPERTY(EditDefaultsOnly)
+	ELightType LightType;
+
 private:
 	UFUNCTION()
 	void ToggleLight(const bool ToggleLight) const;
 	
 	UFUNCTION()
 	void RandEventPower(const ERandomEvent SelRandEvent) const;
+	
+	UPROPERTY()
+	TObjectPtr<ULightComponent> MainLightComp;
 
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
+	virtual void OnConstruction(const FTransform& Transform) override;
+
 
 };

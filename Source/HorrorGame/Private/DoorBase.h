@@ -9,6 +9,13 @@
 class UBoxComponent;
 class UQuestComponent;
 
+UENUM()
+enum class EDoorType : uint8 
+{
+	RightDoor UMETA(DisplayName = "RightDoor"),
+	LeftDoor UMETA(DisplayName = "LeftDoor"),
+};
+
 UCLASS()
 class HORRORGAME_API ADoorBase : public AInteractableBase
 {
@@ -25,12 +32,16 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	TObjectPtr<UQuestComponent> QuestComponent;
 	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	UPROPERTY(EditDefaultsOnly)
 	float DoorRotSpeed = 5.0f;
+	
+	UPROPERTY(EditAnywhere)
+	EDoorType DoorType;
 	
 private:
 	FRotator TargetDoorRot;
 	FRotator CurrentDoorRot;
+	FRotator CloseDoorRot;
 	
 	bool bDoorOpen = false;
 	

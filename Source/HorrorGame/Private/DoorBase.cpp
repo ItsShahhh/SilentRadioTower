@@ -21,6 +21,9 @@ void ADoorBase::BeginPlay()
 	Super::BeginPlay();
 	
 	SetActorTickEnabled(false);
+	
+	//Getting The Close Door Rotation Cached
+	CloseDoorRot = GetActorRotation();
 }
 
 // Called every frame
@@ -59,15 +62,31 @@ void ADoorBase::OpenDoor(const AActor* InteractActor)
 	
 	if (!bDoorOpen)
 	{
+		float YawRot = 0.0f;
 		const float Dot = FVector::DotProduct(GetActorForwardVector(), InteractActor->GetActorForwardVector());
-		const float YawRot = Dot >= 0.0f ? -180.0f : 180.0f;
-		TargetDoorRot = FRotator(0.0f, YawRot, 0.0f);
+
+		switch (DoorType)
+		{
+		case EDoorType::RightDoor:
+			
+			YawRot = Dot >= 0.0f ? 90.0f : -90.0f;
+			break;
+			
+		case EDoorType::LeftDoor:
+			
+			YawRot = Dot >= 0.0f ? -90.0f : 90.0f;
+			break;
+			
+		default:
+			break;
+		}
 		
+		TargetDoorRot = FRotator(0.0f, YawRot, 0.0f);
 		bDoorOpen = true;
 	}
 	else
 	{
-		TargetDoorRot = FRotator(0.0f, 0.0f, 0.0f);
+		TargetDoorRot = CloseDoorRot;
 		
 		bDoorOpen = false;
 	}

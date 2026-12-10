@@ -2,10 +2,10 @@
 
 
 #include "LightBase.h"
-
 #include "RandomEvent.h"
 #include "WorldSystem.h"
 #include "Components/SpotLightComponent.h"
+#include "Components/RectLightComponent.h"
 
 // Sets default values
 ALightBase::ALightBase()
@@ -15,12 +15,6 @@ ALightBase::ALightBase()
 	
 	SceneComp = CreateDefaultSubobject<USceneComponent>("SceneComponent");
 	SetRootComponent(SceneComp);
-	
-	StaticMeshComp = CreateDefaultSubobject<UStaticMeshComponent>("StaticMeshComponent");
-	StaticMeshComp->SetupAttachment(SceneComp);
-	
-	LightComp = CreateDefaultSubobject<USpotLightComponent>("LightComponent");
-	LightComp->SetupAttachment(SceneComp);
 }
 
 // Called when the game starts or when spawned
@@ -35,6 +29,52 @@ void ALightBase::BeginPlay()
 	WorldSystem->OnUpdateRandomEvent.AddDynamic(this, &ALightBase::RandEventPower);
 }
 
+void ALightBase::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+	
+	switch (LightType)
+	{
+	case ELightType::RectLight:
+		if (SpotLightComp)
+		{
+			SpotLightComp->DestroyComponent();
+			SpotLightComp = nullptr;
+		}
+		
+		if (!RectLightComp)
+		{
+			RectLightComp = NewObject<URectLightComponent>(this, TEXT("RectLightComponent"));
+			RectLightComp->SetupAttachment(SceneComp);
+			RectLightComp->RegisterComponent();
+		}
+		
+		MainLightComp = RectLightComp;
+		break;
+		
+	case ELightType::SpotLight:
+		
+		if (RectLightComp)
+		{
+			RectLightComp->DestroyComponent();
+			RectLightComp = nullptr;
+		}
+		
+		if (!SpotLightComp)
+		{
+			SpotLightComp = NewObject<USpotLightComponent>(this, TEXT("SpotLightComponent"));
+			SpotLightComp->SetupAttachment(SceneComp);
+			SpotLightComp->RegisterComponent();
+		}
+		
+		MainLightComp = SpotLightComp;
+		break;
+		
+	default:
+		break;
+	}
+}
+
 // Called every frame
 void ALightBase::Tick(float DeltaTime)
 {
@@ -43,14 +83,14 @@ void ALightBase::Tick(float DeltaTime)
 
 void ALightBase::ToggleLight(const bool ToggleLight) const
 {
-	LightComp->SetVisibility(ToggleLight);
+	MainLightComp->SetVisibility(ToggleLight);
 }
 
 void ALightBase::RandEventPower(const ERandomEvent SelRandEvent) const
 {
 	if (SelRandEvent == ERandomEvent::Generator)
 	{
-		LightComp->SetVisibility(false);
+		MainLightComp->SetVisibility(false);
 	}
 }
 
