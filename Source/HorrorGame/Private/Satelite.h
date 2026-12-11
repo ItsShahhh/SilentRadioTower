@@ -25,6 +25,7 @@ public:
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+	virtual void OnQuestStarted(const FGameplayTag& QuestTag) override;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<UStaticMeshComponent> ValveMesh;
@@ -34,7 +35,7 @@ protected:
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	float ValveRotationSpeed = 2.0f;
-	
+
 private:
 	float ValveRotation;
 	float SatelliteRotObj;
@@ -45,5 +46,4 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 	virtual void Interactable_Implementation(AActor* InteractActor) override;
-	virtual void OnRandomEventStarted(const ERandomEvent SelEvent) override;
 };

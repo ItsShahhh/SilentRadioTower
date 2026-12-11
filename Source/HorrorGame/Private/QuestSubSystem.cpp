@@ -19,18 +19,35 @@ void UQuestSubSystem::Initialize(FSubsystemCollectionBase& Collection)
 
 void UQuestSubSystem::StartQuest(const FGameplayTag QuestTag)
 {
-	if (!ensureAlwaysMsgf(QuestTag.IsValid(), TEXT("Failed To Valid Completed Quest Tag In Quest SubSystem"))) return;
+	//Check If Already Start Quest Is Already Activated To Prevent Starting The Same Quest
+	if (ActiveQuest)
+	{
+		if (ActiveQuest->QuestTag.MatchesTag(QuestTag))
+		{
+			return;
+		}
+	}
+	
+	if (!QuestTag.IsValid()) return;
 	
 	ActiveQuest = QuestTable->FindRow<FQuestData>(QuestTag.GetTagName(), TEXT("Current Quest"), true);
 	if (!ensureMsgf(ActiveQuest, TEXT("Failed To Get Active Quest In Quest SubSystem"))) return;
+	
+	//Broadcast Something Happen To Certain Actor When Quest Is Started
+	OnQuestStarted.Broadcast(QuestTag);
 	
 	OnUpdateQuest.Broadcast(*ActiveQuest);
 }
 
 void UQuestSubSystem::CompletedQuest(const FGameplayTag QuestTag)
 {
-	if (!ensureAlwaysMsgf(QuestTag.IsValid(), TEXT("Failed To Valid Completed Quest Tag In Quest SubSystem"))) return;
-	if (!ensureAlwaysMsgf(ActiveQuest->NextQuest.IsValid(), TEXT("Forgot To Set Next Quest Tag In Quest Table"))) return;
+	if (!ensureAlwaysMsgf(ActiveQuest, TEXT("Failed To Get Active Quest In Quest Table"))) return;
+	
+	//Check If The Completed Quest Is The Same As The Active Quest
+	//Prevent From Completing Quest That Even Not Activate
+	if (!ActiveQuest->QuestTag.MatchesTag(QuestTag)) return;
+	
+	if (!ensureAlwaysMsgf(ActiveQuest->NextQuest.IsValid(), TEXT("Failed To Get Next Quest In Quest Table"))) return;
 	
 	//Broadcast To Jumpscare Trigger To Check If This Specific Tag Able To Load It
 	OnCheckJumpscare.Broadcast(QuestTag);

@@ -3,6 +3,7 @@
 
 #include "SignalWave.h"
 #include "EnhancedInputComponent.h"
+#include "QuestComponent.h"
 #include "WorldSystem.h"
 
 // Sets default values
@@ -33,11 +34,7 @@ void ASignalWave::Tick(float DeltaTime)
 
 void ASignalWave::Interactable_Implementation(AActor* InteractActor)
 {
-	if (bIsDisrupted) return;
-	
 	Super::Interactable_Implementation(InteractActor);
-	
-	WorldSystem->InitiateRandomEvent();
 	
 	//Now that EnableInput created the component, we cast it and bind.
 	if (UEnhancedInputComponent* EnhancedInput = Cast<UEnhancedInputComponent>(this->InputComponent))
@@ -86,7 +83,7 @@ void ASignalWave::RotateKnob(const FInputActionValue& Value)
 		KnobMesh->SetRelativeRotation(FRotator(0.0f, -180.0f, 0.0f));
 		MouseKnobRotation = 0.0f;
 		
-		WorldSystem->InitiateRandomEvent();
+		QuestComp->CompletedQuest();
 		
 		ExitFromInteractable();
 	}

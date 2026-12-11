@@ -5,9 +5,9 @@
 #include "CoreMinimal.h"
 #include "InteractableBase.h"
 #include "PuzzleInteractables.generated.h"
+
+class UQuestComponent;
 enum class ERandomEvent : uint8;
-
-
 
 /**
  * 
@@ -24,31 +24,22 @@ protected:
 	virtual void BeginPlay() override;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	TObjectPtr<UQuestComponent> QuestComp;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<UCameraComponent> MainCamera;
 	
 	UPROPERTY()
-	TObjectPtr<UWorldSystem> WorldSystem;
-	UPROPERTY()
 	TObjectPtr<AHorrorGamePlayerController> PC;
 	
-	UPROPERTY(VisibleAnywhere)
-	bool bIsDisrupted = false;
-	UPROPERTY(EditDefaultsOnly)
-	bool bHasRandomEvent = false;
+	UFUNCTION()
+	virtual void OnQuestStarted(const FGameplayTag& QuestTag) {}
 
 private:
 	UPROPERTY()
 	TObjectPtr<ACharacter> CachedPlayer;
-	
-	
-	UFUNCTION()
-	void HandleEvent(const ERandomEvent SelEvent);
-	
+
 public:
-	UFUNCTION()
-	void ToggleDisrupt(const bool ToggleDisrupt);
 	UFUNCTION()
 	virtual void ExitFromInteractable();
 	virtual void Interactable_Implementation(AActor* InteractActor) override;
-	virtual void OnRandomEventStarted(const ERandomEvent SelEvent) {}
 };

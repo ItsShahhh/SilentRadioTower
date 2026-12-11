@@ -3,8 +3,7 @@
 
 #include "Satelite.h"
 #include "EnhancedInputComponent.h"
-#include "RandomEvent.h"
-#include "WorldSystem.h"
+#include "QuestComponent.h"
 
 // Sets default values
 ASatelite::ASatelite()
@@ -30,8 +29,6 @@ void ASatelite::Tick(float DeltaTime)
 
 void ASatelite::Interactable_Implementation(AActor* InteractActor)
 {
-	if (bIsDisrupted) return;
-	
 	Super::Interactable_Implementation(InteractActor);
 	
 	//Now that EnableInput created the component, we cast it and bind.
@@ -61,19 +58,18 @@ void ASatelite::RotateValve(const FInputActionValue& Value)
 	
 	if (FMath::IsNearlyEqual(ValveRotation, SatelliteRotObj, ValveRotationSpeed))
 	{
-		WorldSystem->OnToggleDisrupt.Broadcast(false);
+		QuestComp->CompletedQuest();
 		ExitFromInteractable();
 	}
 }
 
-void ASatelite::OnRandomEventStarted(const ERandomEvent SelEvent)
+void ASatelite::OnQuestStarted(const FGameplayTag& QuestTag)
 {
-	if (SelEvent != ERandomEvent::Satellite) return;
-	
-	ToggleDisrupt(false);
-	
-	const float RandSatelliteRot = FMath::RandRange(-180.0f, 180.0f);
-	SatelliteRotObj = FMath::TruncToFloat(RandSatelliteRot);
-	GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Green, FString::Printf(TEXT("%f"), SatelliteRotObj));
+	if (QuestComp->CompletedQuestTag.MatchesTag(QuestTag))
+	{
+		const float RandSatelliteRot = FMath::RandRange(-180.0f, 180.0f);
+		SatelliteRotObj = FMath::TruncToFloat(RandSatelliteRot);
+		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Green, FString::Printf(TEXT("%f"), SatelliteRotObj));
+	}
 }
 

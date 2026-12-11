@@ -12,7 +12,8 @@ ADoorBase::ADoorBase()
 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 	
-	QuestComponent = CreateDefaultSubobject<UQuestComponent>("QuestComponent");
+	QuestComp = CreateDefaultSubobject<UQuestComponent>("QuestComponent");
+	if (!ensureMsgf(QuestComp, TEXT("Failed To Get Quest Component In Door Base"))) return;
 }
 
 // Called when the game starts or when spawned
@@ -49,15 +50,6 @@ void ADoorBase::Interactable_Implementation(AActor* InteractActor)
 
 void ADoorBase::OpenDoor(const AActor* InteractActor)
 {
-	//Only For Door That Required Quest To Open
-	if (QuestComponent->QuestType == EQuestType::RequiredQuest)
-	{
-		if (!QuestComponent->RequiredQuest())
-		{
-			return;
-		}
-	}
-	
 	CurrentDoorRot = GetActorRotation();
 	
 	if (!bDoorOpen)

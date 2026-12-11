@@ -23,9 +23,6 @@ protected:
 	
 	UPROPERTY(EditAnywhere)
 	TObjectPtr<UQuestComponent>QuestComponent;
-	
-private:
-	void PickupKey() const;
 
 public:
 	// Called every frame

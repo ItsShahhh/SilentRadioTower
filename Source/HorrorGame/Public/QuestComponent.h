@@ -9,12 +9,12 @@
 
 class UQuestSubSystem;
 
+
 UENUM()
 enum class EQuestType : uint8
 {
 	RequiredQuest UMETA(DisplayName = "Required Quest"),
 	CompletedQuest UMETA(DisplayName = "Completed Quest"),
-	None UMETA(DisplayName = "None")
 };
 
 
@@ -27,20 +27,21 @@ public:
 	// Sets default values for this component's properties
 	UQuestComponent();
 
-protected:
-	UPROPERTY(EditAnywhere,  meta = (EditCondition = "QuestType == EQuestType::RequiredQuest", EditConditionHides))
-	FGameplayTag RequiredQuestTag;
-	
-	UPROPERTY(EditAnywhere,  meta = (EditCondition = "QuestType == EQuestType::CompletedQuest", EditConditionHides))
-	FGameplayTag CompletedQuestTag;
-	
 private:
 	UPROPERTY()
 	TObjectPtr<UQuestSubSystem>QuestSubSystem;
 
 public:
+	//Required Quest Can Be Paired With Completed Quest.
+	//Completed Quest Can't Be Paired With Required Quest.
 	UPROPERTY(EditDefaultsOnly)
 	EQuestType QuestType;
+	
+	UPROPERTY(EditAnywhere, meta = (EditCondition = "QuestType == EQuestType::RequiredQuest", EditConditionHides))
+	FGameplayTag RequiredQuestTag;
+	
+	UPROPERTY(EditAnywhere, meta = (EditCondition = "QuestType == EQuestType::CompletedQuest || QuestType == EQuestType::RequiredQuest", EditConditionHides))
+	FGameplayTag CompletedQuestTag;
 	
 	// Called when the game starts
 	virtual void BeginPlay() override;
@@ -49,4 +50,5 @@ public:
 	
 	void CompletedQuest() const;
 	bool RequiredQuest() const;
+	
 };

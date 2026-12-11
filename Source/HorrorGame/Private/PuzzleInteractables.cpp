@@ -2,9 +2,9 @@
 
 
 #include "PuzzleInteractables.h"
-
 #include "HorrorGamePlayerController.h"
-#include "WorldSystem.h"
+#include "QuestComponent.h"
+#include "QuestSubSystem.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
@@ -13,27 +13,24 @@ APuzzleInteractables::APuzzleInteractables()
 {
 	MainCamera = CreateDefaultSubobject<UCameraComponent>("MainCamera");
 	MainCamera->SetupAttachment(RootComponent);
+	
+	QuestComp = CreateDefaultSubobject<UQuestComponent>("QuestComp");
 }
 
 void APuzzleInteractables::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	UQuestSubSystem* QuestSubSystem = GetWorld()->GetGameInstance()->GetSubsystem<UQuestSubSystem>();
+	if (!ensureAlwaysMsgf(QuestSubSystem, TEXT("Failed To Get Quest SubSystem In Interactable Base"))) return;
+	QuestSubSystem->OnQuestStarted.AddDynamic(this, &APuzzleInteractables::OnQuestStarted);
+	
+	
 	PC = Cast<AHorrorGamePlayerController>(UGameplayStatics::GetPlayerController(this, 0));
 	if (!ensureAlwaysMsgf(PC, TEXT("Failed To Get Player Controller In Interactable Base"))) return;
 	
 	CachedPlayer = UGameplayStatics::GetPlayerCharacter(GetWorld(), 0);
 	if (!ensureAlwaysMsgf(CachedPlayer, TEXT("Failed To Get Player Controller In Interactable Base"))) return;
-	
-	WorldSystem = GetWorld()->GetSubsystem<UWorldSystem>();
-	if (!ensureAlwaysMsgf(WorldSystem, TEXT("Failed To Get World System In Interactable Base"))) return;
-	
-	if (bHasRandomEvent)
-	{
-		WorldSystem->OnUpdateRandomEvent.AddDynamic(this, &APuzzleInteractables::HandleEvent);
-	}
-	
-	WorldSystem->OnToggleDisrupt.AddDynamic(this, &APuzzleInteractables::ToggleDisrupt);
 }
 
 void APuzzleInteractables::Interactable_Implementation(AActor* InteractActor)
@@ -46,19 +43,4 @@ void APuzzleInteractables::ExitFromInteractable()
 {
 	CachedPlayer->SetActorHiddenInGame(false);
 	PC->UnInteractingMode();
-}
-
-void APuzzleInteractables::HandleEvent(const ERandomEvent SelEvent)
-{
-	if (PC->CheckInteracting())
-	{
-		ExitFromInteractable();
-	}
-	
-	OnRandomEventStarted(SelEvent);
-}
-
-void APuzzleInteractables::ToggleDisrupt(const bool ToggleDisrupt)
-{
-	bIsDisrupted = ToggleDisrupt;
 }

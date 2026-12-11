@@ -30,7 +30,7 @@ protected:
 	virtual void BeginPlay() override;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	TObjectPtr<UQuestComponent> QuestComponent;
+	TObjectPtr<UQuestComponent> QuestComp;
 	
 	UPROPERTY(EditDefaultsOnly)
 	float DoorRotSpeed = 5.0f;

@@ -4,7 +4,7 @@
 #include "GeneratorMachine.h"
 #include "EnhancedInputComponent.h"
 #include "HorrorGamePlayerController.h"
-#include "RandomEvent.h"
+#include "QuestComponent.h"
 #include "WorldSystem.h"
 
 AGeneratorMachine::AGeneratorMachine()
@@ -26,6 +26,9 @@ void AGeneratorMachine::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	WorldSystem = GetWorld()->GetSubsystem<UWorldSystem>();
+	if (!ensureAlwaysMsgf(WorldSystem, TEXT("Failed To Get World System In Interactable Base"))) return;
+	
 	ButtonsMap.Add(BigButton, false);
 	ButtonsMap.Add(SmallButton1, false);
 	ButtonsMap.Add(SmallButton2, false);
@@ -34,8 +37,6 @@ void AGeneratorMachine::BeginPlay()
 
 void AGeneratorMachine::Interactable_Implementation(AActor* InteractActor)
 {
-	if (bIsDisrupted) return;
-	
 	Super::Interactable_Implementation(InteractActor);
 	
 	PC->bShowMouseCursor = true;
@@ -58,8 +59,6 @@ void AGeneratorMachine::Interactable_Implementation(AActor* InteractActor)
 // ReSharper disable once CppMemberFunctionMayBeConst
 void AGeneratorMachine::OnMouseClicked()
 {
-	if (!bCanPressed) return;
-	
 	FVector MouseLoc;
 	FVector MouseDir;
 	
@@ -112,17 +111,15 @@ void AGeneratorMachine::CheckButtons(const FHitResult& HitResult)
 	}
 	
 	WorldSystem->OnUpdateLight.Broadcast(true);
-	WorldSystem->OnToggleDisrupt.Broadcast(false);
+	QuestComp->CompletedQuest();
 			
 	ExitFromInteractable();
 }
 
-void AGeneratorMachine::OnRandomEventStarted(const ERandomEvent SelEvent)
+void AGeneratorMachine::OnQuestStarted(const FGameplayTag& QuestTag)
 {
-	if (SelEvent != ERandomEvent::Generator) return;
-	
-	ToggleDisrupt(false);
-	
-	bCanPressed = true;
-	
+	if (QuestComp->CompletedQuestTag.MatchesTag(QuestTag))
+	{
+		WorldSystem->OnUpdateLight.Broadcast(false);
+	}
 }

@@ -13,6 +13,8 @@ class UGameSettings;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnUpdateQuest, const FQuestData&, QuestData);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCheckJumpscare, const FGameplayTag&, JumpscareTag);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnQuestStarted, const FGameplayTag&, QuestTag);
+
 
 /**
  * 
@@ -33,6 +35,7 @@ public:
 	void StartQuest(const FGameplayTag QuestTag);
 	void CompletedQuest(const FGameplayTag QuestTag);
 	
+	FOnQuestStarted OnQuestStarted;
 	FOnUpdateQuest OnUpdateQuest;
 	FOnCheckJumpscare OnCheckJumpscare;
 	FGameplayTagContainer FinishedQuestTag;

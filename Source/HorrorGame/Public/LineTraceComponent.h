@@ -6,6 +6,7 @@
 #include "Components/ActorComponent.h"
 #include "LineTraceComponent.generated.h"
 
+class UQuestComponent;
 class AHorrorGamePlayerController;
 class UCameraComponent;
 
@@ -33,8 +34,10 @@ private:
 	
 	bool bHit;
 
+	static bool CheckQuestInteract(const UQuestComponent* QuestComp);
+
 public:	
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
-	void CalledTraceLine() const;
+	void HandleLineTrace() const;
 };

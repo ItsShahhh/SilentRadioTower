@@ -5,6 +5,7 @@
 
 #include "HorrorGamePlayerController.h"
 #include "InteractableInterface.h"
+#include "QuestComponent.h"
 #include "Kismet/GameplayStatics.h"
 
 // Sets default values for this component's properties
@@ -48,14 +49,37 @@ void ULineTraceComponent::TickComponent(float DeltaTime, ELevelTick TickType, FA
 	PC->ToggleCrosshair(bHit);
 }
 
-void ULineTraceComponent::CalledTraceLine() const
+void ULineTraceComponent::HandleLineTrace() const
 {
 	if (bHit)
 	{
 		AActor* HitActor = HitResult.GetActor();
 		if (!IsValid(HitActor)) return;
 		
+		const UQuestComponent* QuestComp = HitActor->FindComponentByClass<UQuestComponent>();
+		if (!CheckQuestInteract(QuestComp)) return;
+		
+		QuestComp->CompletedQuest();
+	
 		if (!HitActor->Implements<UInteractableInterface>()) return;
 		IInteractableInterface::Execute_Interactable(HitActor, GetOwner());
 	}
+}
+
+bool ULineTraceComponent::CheckQuestInteract(const UQuestComponent* QuestComp)
+{
+	//Check If Actor Has Quest Component, Then If True Interaction Only Executed When Quest Is Finished
+	if (QuestComp)
+	{
+		if (QuestComp->QuestType == EQuestType::RequiredQuest)
+		{
+			if (QuestComp->RequiredQuest())
+			{
+				return true;
+			}
+			
+			return false;
+		}
+	}
+	return true;
 }

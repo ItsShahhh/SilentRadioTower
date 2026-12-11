@@ -161,7 +161,7 @@ void AHorrorGameCharacter::DoJumpEnd()
 void AHorrorGameCharacter::Interact()
 {
 	if (!IsValid(LineTraceComponent)) return;
-	LineTraceComponent->CalledTraceLine();
+	LineTraceComponent->HandleLineTrace();
 }
 
 void AHorrorGameCharacter::LookAtActor_Implementation(const AActor* LookAtActor)

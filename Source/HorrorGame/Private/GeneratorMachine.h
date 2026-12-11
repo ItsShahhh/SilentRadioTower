@@ -22,6 +22,7 @@ public:
 	
 protected:
 	virtual void BeginPlay() override;
+	virtual void OnQuestStarted(const FGameplayTag& QuestTag) override;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<UStaticMeshComponent> BigButton;
@@ -45,6 +46,9 @@ protected:
 	float LineTraceRange = 200.0f;
 	
 private:
+	UPROPERTY()
+	TObjectPtr<UWorldSystem> WorldSystem;
+	
 	bool bCanPressed = false;
 	
 	void OnMouseClicked();
@@ -52,5 +56,4 @@ private:
 	
 public:
 	virtual void Interactable_Implementation(AActor* InteractActor) override;
-	virtual void OnRandomEventStarted(const ERandomEvent SelEvent) override;
 };

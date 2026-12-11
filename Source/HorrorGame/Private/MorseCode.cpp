@@ -7,6 +7,7 @@
 #include "GeneratorMachine.h"
 #include "HorrorGamePlayerController.h"
 #include "MorseCodeNumberWidget.h"
+#include "QuestComponent.h"
 #include "WorldSystem.h"
 #include "Components/PointLightComponent.h"
 #include "Components/TextBlock.h"
@@ -81,11 +82,7 @@ void AMorseCode::RandomizeMorseCode()
 
 void AMorseCode::Interactable_Implementation(AActor* InteractActor)
 {
-	if (bIsDisrupted) return;
-	
 	Super::Interactable_Implementation(InteractActor);
-	
-	WorldSystem->InitiateRandomEvent();
 	
 	PC->bShowMouseCursor = true;
 		
@@ -257,6 +254,7 @@ void AMorseCode::CheckCorrectCode()
 			
 			if (CorrCode == CodeObjective.Num())
 			{
+				QuestComp->CompletedQuest();
 				ExitFromInteractable();
 			}
 		}
