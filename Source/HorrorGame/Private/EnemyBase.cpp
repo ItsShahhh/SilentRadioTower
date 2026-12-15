@@ -42,8 +42,7 @@ void AEnemyBase::Tick(float DeltaTime)
 		const FVector DirArrow = ( EnemLoc - PlayerLoc ).GetSafeNormal(); 
 			
 		const float Dot = FVector::DotProduct(Player->GetActorForwardVector(), DirArrow);
-		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Red, FString::Printf(TEXT("%f"), Dot));
-
+		
 		if (Dot > 0.7f)
 		{
 			BBComp->SetValueAsBool("bIsSpotted", true);

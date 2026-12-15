@@ -40,11 +40,11 @@ void AJumpscareTrigger::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	checkf(SkeletalComp, TEXT("Failed To Find Skeletal Mesh Component In Jumpscare Trigger"));
-	checkf(StaticMeshComp, TEXT("Failed To Find Static Mesh Component In Jumpscare Trigger"));
-	checkf(AudioComp, TEXT("Failed To Find Audio Component In Jumpscare Trigger"));
-	checkf(PreLoadBox, TEXT("Failed To Find PreloadBox Component In Jumpscare Trigger"));
-	checkf(CollisionBox, TEXT("Failed To Find Collision Box Component In Jumpscare Trigger"));
+	if (!ensureMsgf(SkeletalComp, TEXT("Failed To Find Skeletal Mesh Component In Jumpscare Trigger"))) return;
+	if (!ensureMsgf(StaticMeshComp, TEXT("Failed To Find Static Mesh Component In Jumpscare Trigger"))) return;
+	if (!ensureMsgf(AudioComp, TEXT("Failed To Find Audio Component In Jumpscare Trigger"))) return;
+	if (!ensureMsgf(PreLoadBox, TEXT("Failed To Find PreloadBox Component In Jumpscare Trigger"))) return;
+	if (!ensureMsgf(CollisionBox, TEXT("Failed To Find Collision Box Component In Jumpscare Trigger"))) return;
 	
 	//Set Tick Disabled As Default For Optimization
 	SetActorTickEnabled(false);
@@ -53,12 +53,8 @@ void AJumpscareTrigger::BeginPlay()
 	{
 	case EJumpscareType::VisionTrigger:
 		
-		//Cached Player Camera
 		PlayerCam = UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0);
 		if (!ensureAlwaysMsgf(PlayerCam, TEXT("Failed To Find PLayer Camera In Jumpscare Trigger"))) return;
-		
-		if (!ensureAlwaysMsgf(!SkeletalMesh.IsNull(), TEXT("Failed To Find Path Skeletal Mesh In Jumpscare Trigger"))) return;
-		if (!ensureAlwaysMsgf(!LevSeq.IsNull(), TEXT("Failed To Find Path Level Sequence In Jumpscare Trigger"))) return;
 		
 		//If Look At Enemy True That Mean We Are Using The Tick
 		//If Not The Tick Will Be Disabled
@@ -72,16 +68,11 @@ void AJumpscareTrigger::BeginPlay()
 		
 	case EJumpscareType::CollisionTrigger:
 		
-		if (!ensureAlwaysMsgf(!StatMesh.IsNull(), TEXT("Failed To Find Path Static Mesh In Jumpscare Trigger"))) return;
-		if (!ensureAlwaysMsgf(!SoundBase.IsNull(), TEXT("Failed To Find Path Sound For Collision Trigger In Jumpscare Trigger"))) return;
-		
 		//Remove Component That We Don't Use For That Jumpscare
 		SkeletalComp->DestroyComponent();
 		break;
 		
 	case EJumpscareType::SoundTrigger:
-		
-		if (!ensureAlwaysMsgf(!SoundBase.IsNull(), TEXT("Failed To Find Path Sound For Sound Trigger In Jumpscare Trigger"))) return;
 		
 		//Remove Component That We Don't Use For That Jumpscare
 		SkeletalComp->DestroyComponent();
@@ -106,6 +97,11 @@ void AJumpscareTrigger::BeginPlay()
 	{
 		PreLoadBox->OnComponentBeginOverlap.AddDynamic(this, &AJumpscareTrigger::ColPreLoad);
 	}
+}
+
+void AJumpscareTrigger::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
 }
 
 // Called every frame
@@ -148,17 +144,25 @@ void AJumpscareTrigger::Preload()
 	{
 	case EJumpscareType::VisionTrigger:
 		
+		if (!ensureAlwaysMsgf(!SkeletalMesh.IsNull(), TEXT("Failed To Find Path Skeletal Mesh In Jumpscare Trigger"))) return;
+		if (!ensureAlwaysMsgf(!LevSeq.IsNull(), TEXT("Failed To Find Path Level Sequence In Jumpscare Trigger"))) return;
+		
 		ListToLoad.Add(SkeletalMesh.ToSoftObjectPath());
 		ListToLoad.Add(LevSeq.ToSoftObjectPath());
 		break;
 		
 	case EJumpscareType::CollisionTrigger:
 		
+		if (!ensureAlwaysMsgf(!StatMesh.IsNull(), TEXT("Failed To Find Path Static Mesh In Jumpscare Trigger"))) return;
+		if (!ensureAlwaysMsgf(!SoundBase.IsNull(), TEXT("Failed To Find Path Sound For Collision Trigger In Jumpscare Trigger"))) return;
+		
 		ListToLoad.Add(StatMesh.ToSoftObjectPath());
 		ListToLoad.Add(SoundBase.ToSoftObjectPath());
 		break;
 		
 	case EJumpscareType::SoundTrigger:
+		
+		if (!ensureAlwaysMsgf(!SoundBase.IsNull(), TEXT("Failed To Find Path Sound For Sound Trigger In Jumpscare Trigger"))) return;
 		
 		ListToLoad.Add(SoundBase.ToSoftObjectPath());
 		break;

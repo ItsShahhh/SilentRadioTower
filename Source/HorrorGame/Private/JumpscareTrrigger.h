@@ -31,6 +31,7 @@ public:
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+	// Called On Construct
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<USceneComponent>RootComp;
@@ -72,7 +73,6 @@ private:
 	
 	UFUNCTION()
 	void QuestPreLoad(const FGameplayTag& QuestTag);
-	
 	UFUNCTION()
 	void DestroyJumpscare();
 	
@@ -106,4 +106,6 @@ private:
 public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
+	virtual void OnConstruction(const FTransform& Transform) override;
+
 };

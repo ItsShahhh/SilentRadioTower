@@ -7,7 +7,10 @@
 #include "Components/ActorComponent.h"
 #include "QuestComponent.generated.h"
 
+struct FStreamableHandle;
 class UQuestSubSystem;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnLoadQuest, UStaticMesh*, Mesh);
 
 
 UENUM()
@@ -30,6 +33,17 @@ public:
 private:
 	UPROPERTY()
 	TObjectPtr<UQuestSubSystem>QuestSubSystem;
+	
+protected:
+	UPROPERTY(EditDefaultsOnly)
+	bool bLoadQuestMesh = false;
+	
+	UPROPERTY(EditDefaultsOnly, meta = (EditCondition = "bLoadQuestMesh", EditConditionHides))
+	TSoftObjectPtr<UStaticMesh> QuestMesh;
+	
+	UFUNCTION()
+	void QuestPreLoad(const FGameplayTag& QuestTag);
+	void QuestLoad() const;
 
 public:
 	//Required Quest Can Be Paired With Completed Quest.
@@ -42,6 +56,11 @@ public:
 	
 	UPROPERTY(EditAnywhere, meta = (EditCondition = "QuestType == EQuestType::CompletedQuest || QuestType == EQuestType::RequiredQuest", EditConditionHides))
 	FGameplayTag CompletedQuestTag;
+	
+	UPROPERTY(EditAnywhere, meta = (EditCondition = "bLoadQuestMesh", EditConditionHides))
+	FGameplayTag LoadQuestTag;
+	
+	FOnLoadQuest OnLoadQuest;
 	
 	// Called when the game starts
 	virtual void BeginPlay() override;

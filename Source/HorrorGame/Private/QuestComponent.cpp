@@ -3,6 +3,7 @@
 
 #include "QuestComponent.h"
 #include "QuestSubSystem.h"
+#include "Engine/AssetManager.h"
 
 // Sets default values for this component's properties
 UQuestComponent::UQuestComponent()
@@ -21,6 +22,11 @@ void UQuestComponent::BeginPlay()
 
 	QuestSubSystem = GetWorld()->GetGameInstance()->GetSubsystem<UQuestSubSystem>();
 	if (!ensureMsgf(QuestSubSystem, TEXT("Failed To Get Quest Subsytem In Quest Component"))) return;
+	
+	if (bLoadQuestMesh)
+	{
+		QuestSubSystem->OnQuestStarted.AddDynamic(this, &UQuestComponent::QuestPreLoad);
+	}
 }
 
 // Called every frame
@@ -51,4 +57,26 @@ bool UQuestComponent::RequiredQuest() const
 	QuestSubSystem->StartQuest(RequiredQuestTag);
 	
 	return false;
+}
+
+//Quest Preload Broadcast Is Only When Started Quest Is Getting Called Inside Quest Subsystem
+void UQuestComponent::QuestPreLoad(const FGameplayTag& QuestTag)
+{
+	// Check If The Required Quest Tag Is The Same As The Load Quest Tag
+	if (LoadQuestTag.MatchesTag(QuestTag))
+	{
+		UAssetManager::GetStreamableManager().RequestAsyncLoad(QuestMesh.ToSoftObjectPath(), FStreamableDelegate::CreateUObject(this, &UQuestComponent::QuestLoad));
+	}
+}
+
+void UQuestComponent::QuestLoad() const
+{
+	UStaticMesh* Mesh = QuestMesh.Get();
+	if (!ensureAlwaysMsgf(Mesh, TEXT("Failed To Get Mesh In Quest Component"))) return;
+	
+	//Find Static Mesh Component For Current Attach Quest Component Actor To Set The Static Mesh 
+	UStaticMeshComponent* MeshComp = GetOwner()->FindComponentByClass<UStaticMeshComponent>();
+	if (!ensureAlwaysMsgf(MeshComp, TEXT("Failed To Get Mesh In Quest Component"))) return;
+	
+	MeshComp->SetStaticMesh(Mesh);
 }
