@@ -1,5 +1,8 @@
 # Silent Radio Tower
 
+<img width="1278" height="768" alt="SilentRadioTowerThumbnail" src="https://github.com/user-attachments/assets/226f3e2a-d839-42c4-8651-e7a4429c8445" />
+
+
 A first-person horror project built around tuning strange signal equipment. Explore, solve hands-on machine puzzles, and follow a quest chain while enemy awareness and tag-triggered scares add pressure.
 
 ---
