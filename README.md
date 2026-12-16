@@ -1,7 +1,5 @@
 # Silent Radio Tower
 
-![Core Mechanic Demo](docs/mechanic-showcase.gif)
-
 A first-person horror project built around tuning strange signal equipment. Explore, solve hands-on machine puzzles, and follow a quest chain while enemy awareness and tag-triggered scares add pressure.
 
 ---
@@ -10,27 +8,17 @@ A first-person horror project built around tuning strange signal equipment. Expl
 
 The project combines a first-person character with equipment-focused interactions: a generator four-button puzzle, a randomized Morse-light/code puzzle, a satellite valve alignment, and a signal-wave tuning knob. Completing interactions advances a data-table quest chain; the code also includes enemy awareness and several types of jumpscare trigger.
 
-The implemented objective is progression through the quest rows configured in `DT_Quest`. The repository does not define a hard-coded ending or a separate “restore the tower” win state.
-
 ---
 
 ## Player Mechanics
 
-### First-Person Interaction
-
-![First-Person Interaction](docs/interaction-flow.gif)
-
-**Overview:** Aim at an actor to reveal the crosshair state and interact with supported world objects. Puzzle interactions focus the camera on the machine and temporarily transfer input from the player to that actor.
-
-**Technical Implementation:**
-- [`AHorrorGameCharacter::SetupPlayerInputComponent`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/HorrorGameCharacter.cpp#L83) binds Enhanced Input actions for movement, looking, jumping, and interaction.
-- [`ULineTraceComponent::TickComponent`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Public/LineTraceComponent.cpp#L30) traces from the player view each frame and updates the crosshair through [`AHorrorGamePlayerController::ToggleCrosshair`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/HorrorGamePlayerController.cpp#L144). On interaction, [`ULineTraceComponent::HandleLineTrace`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Public/LineTraceComponent.cpp#L52) dispatches through [`IInteractableInterface`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Public/InteractableInterface.h).
-- [`ULineTraceComponent::CheckQuestInteract`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Public/LineTraceComponent.cpp#L69) checks an actor's [`UQuestComponent`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Public/QuestComponent.h). Required-quest interactions are allowed only after the required quest tag is finished.
-- Puzzle actors derive from [`APuzzleInteractables`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/PuzzleInteractables.cpp#L36). Its `Interactable_Implementation` hides the player and transfers input through [`AHorrorGamePlayerController::InteractingMode`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/HorrorGamePlayerController.cpp#L200); [`ExitFromInteractable`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/PuzzleInteractables.cpp#L42) restores the player through [`UnInteractingMode`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/HorrorGamePlayerController.cpp#L223).
-
 ### Generator and Lighting
 
-![Generator Puzzle](docs/generator-puzzle.gif)
+<img width="426" height="240" alt="Blackout Light" src="https://github.com/user-attachments/assets/ceedaeaf-13dd-4846-b931-2e52fec62635" />
+
+Noted: Light blackout when first starting the quest (which interact with morse code machine)
+
+<img width="426" height="240" alt="Activate Light" src="https://github.com/user-attachments/assets/a653a02a-3236-44dd-94f2-a160b42b2a9d" />
 
 **Overview:** Complete the generator interaction by pressing all four of its configured buttons. Its completion and quest state are connected to the world's light-update system.
 
@@ -42,7 +30,7 @@ The implemented objective is progression through the quest rows configured in `D
 
 ### Morse Code Puzzle
 
-![Morse Code Puzzle](docs/morse-code-puzzle.gif)
+<img width="426" height="240" alt="Morse Code" src="https://github.com/user-attachments/assets/f27c2349-afc6-4d34-8bf5-b7b5307974f9" />
 
 **Overview:** Read timed Morse signals from the machine's light and audio cues, enter the three-digit objective using its controls, and confirm the code.
 
@@ -54,7 +42,9 @@ The implemented objective is progression through the quest rows configured in `D
 
 ### Satellite Valve and Signal Tuning
 
-![Signal Equipment](docs/signal-equipment.gif)
+<img width="426" height="240" alt="Signal Wave Satellite" src="https://github.com/user-attachments/assets/ed1fb548-3cdb-454e-8ef5-016fdd4eb6d5" />
+
+<img width="426" height="240" alt="Signal Wave Knob Rotation" src="https://github.com/user-attachments/assets/6cd26469-2b48-4217-9043-93d6dae27839" />
 
 **Overview:** Adjust a satellite valve or signal-wave knob until it reaches its current target rotation.
 
@@ -65,7 +55,13 @@ The implemented objective is progression through the quest rows configured in `D
 
 ### Enemy Awareness and Jumpscares
 
-![Enemy and Jumpscare Mechanics](docs/enemy-and-jumpscare.gif)
+<img width="426" height="240" alt="Spotted Enemy" src="https://github.com/user-attachments/assets/73c8f3ed-35da-41c9-9e44-483c0198b994" />
+
+Noted: When player spotted the enemy
+
+<img width="426" height="240" alt="Sneak Behind Player" src="https://github.com/user-attachments/assets/64e29386-a147-4f36-9e82-00da70d603ca" />
+
+Noted: Enemy sneaking behind player
 
 **Overview:** The project includes blackboard-driven enemy awareness and vision-, collision-, and sound-triggered scare actors.
 
@@ -81,7 +77,7 @@ The implemented objective is progression through the quest rows configured in `D
 
 ### Quest Progression
 
-![Quest System](docs/quest-progression.gif)
+<img width="426" height="240" alt="Door Required Key" src="https://github.com/user-attachments/assets/e8c628e5-50d4-43e0-973b-c8241eb3e9e2" />
 
 **Overview:** A data-table quest chain coordinates puzzle requirements, quest descriptions, completion, and quest-triggered callbacks.
 
