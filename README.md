@@ -1,7 +1,5 @@
 # Silent Radio Tower
 
-![Gameplay Preview](docs/gameplay-preview.gif)
-
 ![Core Mechanic Demo](docs/mechanic-showcase.gif)
 
 A first-person horror project built around tuning strange signal equipment. Explore, solve hands-on machine puzzles, and follow a quest chain while enemy awareness and tag-triggered scares add pressure.
@@ -25,10 +23,10 @@ The implemented objective is progression through the quest rows configured in `D
 **Overview:** Aim at an actor to reveal the crosshair state and interact with supported world objects. Puzzle interactions focus the camera on the machine and temporarily transfer input from the player to that actor.
 
 **Technical Implementation:**
-- `AHorrorGameCharacter` binds Enhanced Input actions for movement, looking, jumping, and interaction.
-- `ULineTraceComponent` traces from the player view each frame, updates the crosshair through `AHorrorGamePlayerController`, and dispatches interactions through `IInteractableInterface`.
-- Before dispatching, `ULineTraceComponent` checks an actor's `UQuestComponent`. Required-quest interactions are allowed only after the required quest tag is finished.
-- Puzzle actors derive from `APuzzleInteractables`. Its interaction implementation hides the player, blends the view to the machine, disables player input, and enables input on the machine. `ExitFromInteractable()` restores the player, camera, input, and crosshair.
+- [`AHorrorGameCharacter::SetupPlayerInputComponent`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/HorrorGameCharacter.cpp#L83) binds Enhanced Input actions for movement, looking, jumping, and interaction.
+- [`ULineTraceComponent::TickComponent`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Public/LineTraceComponent.cpp#L30) traces from the player view each frame and updates the crosshair through [`AHorrorGamePlayerController::ToggleCrosshair`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/HorrorGamePlayerController.cpp#L144). On interaction, [`ULineTraceComponent::HandleLineTrace`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Public/LineTraceComponent.cpp#L52) dispatches through [`IInteractableInterface`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Public/InteractableInterface.h).
+- [`ULineTraceComponent::CheckQuestInteract`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Public/LineTraceComponent.cpp#L69) checks an actor's [`UQuestComponent`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Public/QuestComponent.h). Required-quest interactions are allowed only after the required quest tag is finished.
+- Puzzle actors derive from [`APuzzleInteractables`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/PuzzleInteractables.cpp#L36). Its `Interactable_Implementation` hides the player and transfers input through [`AHorrorGamePlayerController::InteractingMode`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/HorrorGamePlayerController.cpp#L200); [`ExitFromInteractable`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/PuzzleInteractables.cpp#L42) restores the player through [`UnInteractingMode`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/HorrorGamePlayerController.cpp#L223).
 
 ### Generator and Lighting
 
@@ -37,10 +35,10 @@ The implemented objective is progression through the quest rows configured in `D
 **Overview:** Complete the generator interaction by pressing all four of its configured buttons. Its completion and quest state are connected to the world's light-update system.
 
 **Technical Implementation:**
-- `AGeneratorMachine` records presses on its four button mesh components and ignores a button that has already been pressed during the current attempt.
-- When all four have been pressed, it resets the button flags, broadcasts `OnUpdateLight(true)` through `UWorldSystem`, completes its `UQuestComponent` quest, and exits the focused interaction.
-- When the matching quest starts, `AGeneratorMachine` broadcasts `OnUpdateLight(false)`.
-- `ALightBase` subscribes to `UWorldSystem::OnUpdateLight` and updates its light visibility.
+- [`AGeneratorMachine::Interactable_Implementation`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/GeneratorMachine.cpp#L38) sets up machine input; [`OnMouseClicked`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/GeneratorMachine.cpp#L60) traces the cursor to identify a button.
+- [`AGeneratorMachine::CheckButtons`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/GeneratorMachine.cpp#L80) records presses on its four button mesh components and ignores a button that has already been pressed during the current attempt.
+- When all four have been pressed, `CheckButtons` resets the button flags, broadcasts `OnUpdateLight(true)` through [`UWorldSystem`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Public/WorldSystem.h), completes its `UQuestComponent` quest, and exits the focused interaction.
+- [`AGeneratorMachine::OnQuestStarted`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/GeneratorMachine.cpp#L119) broadcasts `OnUpdateLight(false)` when the matching quest starts. [`ALightBase::ToggleLight`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/LightBase.cpp#L84) applies light-visibility updates.
 
 ### Morse Code Puzzle
 
@@ -49,10 +47,10 @@ The implemented objective is progression through the quest rows configured in `D
 **Overview:** Read timed Morse signals from the machine's light and audio cues, enter the three-digit objective using its controls, and confirm the code.
 
 **Technical Implementation:**
-- `AMorseCode` randomizes its code objective at `BeginPlay` and obtains its display from the `UMorseCodeNumberWidget` attached to its widget component.
-- Activating the light button plays the configured audio cue and steps through the configured dot/dash signal sequence, showing the light for the corresponding short or long beep duration.
-- The three digit buttons cycle their displayed values from 0 to 9. The confirm button compares those values with the objective.
-- A correct code calls `UQuestComponent::CompletedQuest()` and exits the focused interaction.
+- [`AMorseCode::BeginPlay`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/MorseCode.cpp#L52) initializes the machine, and [`RandomizeMorseCode`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/MorseCode.cpp#L74) randomizes its code objective. The display is provided by [`UMorseCodeNumberWidget`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Public/MorseCodeNumberWidget.h).
+- [`AMorseCode::ActivateMorseLight`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/MorseCode.cpp#L178) plays the configured audio cue and steps through the dot/dash sequence, showing the light for the corresponding short or long beep duration. [`DeactivateMorseLight`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/MorseCode.cpp#L233) advances the sequence.
+- [`AMorseCode::UpdateDigit`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/MorseCode.cpp#L151) cycles each displayed digit from 0 to 9. [`CheckCorrectCode`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/MorseCode.cpp#L241) compares the entered values with the objective.
+- A correct code calls [`UQuestComponent::CompletedQuest`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/QuestComponent.cpp#L40) and exits the focused interaction.
 
 ### Satellite Valve and Signal Tuning
 
@@ -61,9 +59,9 @@ The implemented objective is progression through the quest rows configured in `D
 **Overview:** Adjust a satellite valve or signal-wave knob until it reaches its current target rotation.
 
 **Technical Implementation:**
-- `ASatelite` binds its configured valve-rotation input while interacted with. On the matching quest-start event, it chooses a target rotation; reaching that target completes its quest.
-- `ASignalWave` chooses a target knob rotation when interacted with and binds its knob-rotation input. The knob is clamped to its supported range, and matching the target completes its quest.
-- Both actors share the `APuzzleInteractables` focus-and-exit flow and use `UQuestComponent` to report completion.
+- [`ASatelite::Interactable_Implementation`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/Satelite.cpp#L30) binds its configured valve-rotation input. [`OnQuestStarted`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/Satelite.cpp#L66) chooses a target rotation for the matching quest, and [`RotateValve`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/Satelite.cpp#L44) completes the quest when the valve reaches it.
+- [`ASignalWave::Interactable_Implementation`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/SignalWave.cpp#L35) binds the knob-rotation input; [`RandomRotationObjective`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/SignalWave.cpp#L50) chooses its target and [`RotateKnob`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/SignalWave.cpp#L61) checks for a match.
+- Both actors share the [`APuzzleInteractables`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/PuzzleInteractables.cpp#L36) focus-and-exit flow and use [`UQuestComponent`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Public/QuestComponent.h) to report completion.
 
 ### Enemy Awareness and Jumpscares
 
@@ -72,10 +70,10 @@ The implemented objective is progression through the quest rows configured in `D
 **Overview:** The project includes blackboard-driven enemy awareness and vision-, collision-, and sound-triggered scare actors.
 
 **Technical Implementation:**
-- `AEnemyBase` reads blackboard state and marks the player spotted when its gaze check is enabled and the player's forward direction meets the configured threshold.
-- Custom Behavior Tree services and tasks update player location, enable or disable gaze checks, start a sneak timer, reset a boolean key, and teleport an enemy to a configured hiding location.
-- `AJumpscareTrigger` supports vision, collision, and sound trigger types. It asynchronously loads configured assets, then can play a Level Sequence, sound, or physics-enabled object scare.
-- A jumpscare can preload from a player overlap or subscribe to `UQuestSubSystem::OnCheckJumpscare` and preload when its configured quest tag is reported.
+- [`AEnemyBase::Tick`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/EnemyBase.cpp#L33) reads blackboard state and marks the player spotted when its gaze check is enabled and the player's forward direction meets the configured threshold. [`UBTService_CheckPlayerGaze`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/BTService_CheckPlayerGaze.cpp#L16) enables that check while its behavior-tree state is active.
+- Custom Behavior Tree nodes update player location ([`UBTService_GettingPlayerLocation`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/BTService_GettingPlayerLocation.cpp#L9)), toggle gaze checks ([`UBTService_CheckPlayerGaze`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/BTService_CheckPlayerGaze.cpp#L16)), start a sneak timer ([`UBTTask_StartSneakTimer`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/BTTask_StartSneakTimer.cpp#L7)), reset a boolean key ([`UBTTask_ResetBooleanKey::ExecuteTask`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/BTTask_ResetBooleanKey.cpp#L8)), and teleport an enemy to a configured hiding location ([`UBTTask_TeleportToHiding`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/BTTask_TeleportToHiding.cpp#L12)).
+- [`AJumpscareTrigger`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/JumpscareTrrigger.cpp#L39) supports vision, collision, and sound trigger types. [`Preload`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/JumpscareTrrigger.cpp#L139) asynchronously loads configured assets; the trigger can then play a Level Sequence, sound, or physics-enabled object scare.
+- A jumpscare can preload from a player overlap or subscribe to [`UQuestSubSystem::OnCheckJumpscare`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Public/QuestSubSystem.h) and preload when its configured quest tag is reported ([`QuestPreLoad`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/JumpscareTrrigger.cpp#L129)).
 
 ---
 
@@ -88,11 +86,11 @@ The implemented objective is progression through the quest rows configured in `D
 **Overview:** A data-table quest chain coordinates puzzle requirements, quest descriptions, completion, and quest-triggered callbacks.
 
 **Technical Implementation:**
-- At startup, `AHorrorGamePlayerController` asks `UQuestSubSystem` to start the `Quest.Test` tag.
-- `UQuestSubSystem` loads `GlobalQuestTable` from `UGameSettings`. `Config/DefaultGame.ini` points this setting to `/Game/Blueprint/Datas/DT_Quest`.
-- The subsystem broadcasts `OnQuestStarted` and `OnUpdateQuest`; `UQuestWidget` listens for quest updates and displays the row's name and description.
-- `UQuestComponent` can gate interaction on a required tag, submit its completion tag, or asynchronously load a mesh when its configured quest starts.
-- On completion of the active quest, `UQuestSubSystem` validates the tag, records it as finished, broadcasts `OnCheckJumpscare`, and starts the row's `NextQuest`.
+- At startup, [`AHorrorGamePlayerController::BeginPlay`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/HorrorGamePlayerController.cpp#L26) asks [`UQuestSubSystem::StartQuest`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/QuestSubSystem.cpp#L20) to start the `Quest.Test` tag.
+- [`UQuestSubSystem::Initialize`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/QuestSubSystem.cpp#L8) loads `GlobalQuestTable` from `UGameSettings`. `Config/DefaultGame.ini` points this setting to `/Game/Blueprint/Datas/DT_Quest`.
+- `UQuestSubSystem::StartQuest` broadcasts `OnQuestStarted` and `OnUpdateQuest`; [`UQuestWidget::NativeConstruct`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/QuestWidget.cpp#L10) subscribes, and [`InitializeQuest`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/QuestWidget.cpp#L23) displays the row's name and description.
+- [`UQuestComponent::RequiredQuest`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/QuestComponent.cpp#L47) gates interaction on a required tag; [`CompletedQuest`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/QuestComponent.cpp#L40) submits completion, and [`QuestPreLoad`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/QuestComponent.cpp#L63) can asynchronously load a mesh when its configured quest starts.
+- [`UQuestSubSystem::CompletedQuest`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/QuestSubSystem.cpp#L42) validates the active tag, records it as finished, broadcasts `OnCheckJumpscare`, and starts the row's `NextQuest`.
 
 ### Random Events
 
@@ -114,16 +112,16 @@ Gameplay scripts bind these Enhanced Input **action identifiers**. Physical keyb
 
 | Input action | In-game action | Implementation |
 | --- | --- | --- |
-| `IA_Move` | Move the first-person character | `AHorrorGameCharacter::MoveInput` |
-| `IA_Look`, `IA_MouseLook` | Look / aim | `AHorrorGameCharacter::LookInput` |
-| `IA_Jump` | Jump | `AHorrorGameCharacter::DoJumpStart` / `DoJumpEnd` |
-| `IA_Interact` | Trace and interact with the targeted actor | `AHorrorGameCharacter::Interact` |
-| `IA_TogglePauseMenu` | Open or close the pause menu | `AHorrorGamePlayerController::TogglePauseMenu` |
-| `IA_ExitInteraction` | Leave the focused puzzle interaction | `AHorrorGamePlayerController::UnInteractingMode` |
-| `IA_ButtonInteract` | Click puzzle-machine controls | `AGeneratorMachine`, `AMorseCode` |
-| `IA_KnobRotation` | Rotate the signal-wave knob | `ASignalWave` |
-| `IA_ValveRotation` | Rotate the satellite valve | `ASatelite` |
-| `SprintAction` | Sprint and recover stamina | `AHorrorCharacter` in the horror variant |
+| `IA_Move` | Move the first-person character | [`MoveInput`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/HorrorGameCharacter.cpp#L108) |
+| `IA_Look`, `IA_MouseLook` | Look / aim | [`LookInput`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/HorrorGameCharacter.cpp#L118) |
+| `IA_Jump` | Jump | [`DoJumpStart`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/HorrorGameCharacter.cpp#L148) / [`DoJumpEnd`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/HorrorGameCharacter.cpp#L154) |
+| `IA_Interact` | Trace and interact with the targeted actor | [`Interact`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/HorrorGameCharacter.cpp#L161) |
+| `IA_TogglePauseMenu` | Open or close the pause menu | [`TogglePauseMenu`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/HorrorGamePlayerController.cpp#L154) |
+| `IA_ExitInteraction` | Leave the focused puzzle interaction | [`UnInteractingMode`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/HorrorGamePlayerController.cpp#L223) |
+| `IA_ButtonInteract` | Click puzzle-machine controls | [`AGeneratorMachine`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/GeneratorMachine.cpp#L38), [`AMorseCode`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/MorseCode.cpp#L83) |
+| `IA_KnobRotation` | Rotate the signal-wave knob | [`ASignalWave`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/SignalWave.cpp#L35) |
+| `IA_ValveRotation` | Rotate the satellite valve | [`ASatelite`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/Satelite.cpp#L30) |
+| `SprintAction` | Sprint and recover stamina | [`AHorrorCharacter::SetupPlayerInputComponent`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Variant_Horror/HorrorCharacter.cpp#L49) |
 
 Action assets live under `Content/Input/Actions/`; mapping contexts include `IMC_Default`, `IMC_MouseLook`, and `IMC_ExitInteraction`. Input properties are assigned by the corresponding Unreal assets. The C++ horror variant also binds a sprint action, but its physical key is asset-configured as well.
 
@@ -131,9 +129,9 @@ Action assets live under `Content/Input/Actions/`; mapping contexts include `IMC
 
 ## Tech Stack
 
-- **Engine:** Unreal Engine 5.8 (`HorrorGame.uproject`)
+- **Engine:** Unreal Engine 5.8 ([`HorrorGame.uproject`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/HorrorGame.uproject))
 - **Languages:** C++ gameplay code; C# Unreal Build Tool module and target rules
-- **Engine modules:** Enhanced Input, UMG/Slate, AIModule, Gameplay Tags, StateTree, GameplayStateTree, Level Sequence, and Movie Scene, alongside core Unreal modules.
+- **Engine modules:** Enhanced Input, UMG/Slate, AIModule, Gameplay Tags, StateTree, GameplayStateTree, Level Sequence, and Movie Scene, alongside core Unreal modules ([`HorrorGame.Build.cs`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/HorrorGame.Build.cs)).
 - **Enabled plugins:** `ModelingToolsEditorMode` (Editor only), `StateTree`, and `GameplayStateTree`.
 - **Third-party libraries:** No separately vendored third-party runtime libraries are declared in the project or module build rules.
 
