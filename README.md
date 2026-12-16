@@ -1,9 +1,5 @@
 # Silent Radio Tower
 
-[![Unreal Engine](https://img.shields.io/badge/Unreal%20Engine-5.8-313131?logo=unrealengine)](https://www.unrealengine.com/)
-[![C++](https://img.shields.io/badge/C%2B%2B-gameplay-00599C?logo=cplusplus)](https://isocpp.org/)
-[![C#](https://img.shields.io/badge/C%23-build%20rules-68217A?logo=csharp)](https://learn.microsoft.com/dotnet/csharp/)
-
 ![Gameplay Preview](docs/gameplay-preview.gif)
 
 ![Core Mechanic Demo](docs/mechanic-showcase.gif)
