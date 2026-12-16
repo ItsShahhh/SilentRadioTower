@@ -91,19 +91,7 @@ The implemented objective is progression through the quest rows configured in `D
 - `UQuestSubSystem::StartQuest` broadcasts `OnQuestStarted` and `OnUpdateQuest`; [`UQuestWidget::NativeConstruct`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/QuestWidget.cpp#L10) subscribes, and [`InitializeQuest`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/QuestWidget.cpp#L23) displays the row's name and description.
 - [`UQuestComponent::RequiredQuest`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/QuestComponent.cpp#L47) gates interaction on a required tag; [`CompletedQuest`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/QuestComponent.cpp#L40) submits completion, and [`QuestPreLoad`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/QuestComponent.cpp#L63) can asynchronously load a mesh when its configured quest starts.
 - [`UQuestSubSystem::CompletedQuest`](https://github.com/ItsShahhh/SilentRadioTower/blob/main/Source/HorrorGame/Private/QuestSubSystem.cpp#L42) validates the active tag, records it as finished, broadcasts `OnCheckJumpscare`, and starts the row's `NextQuest`.
-
-### Random Events
-
-![World Event](docs/world-event.gif)
-
-**Overview:** `UWorldSystem` exposes delegates for world-light updates and configured random events. The game settings list `Satellite` and `Generator` as event types.
-
-**Technical Implementation:**
-- `UGameSettings` configures the event map and a five-second delay.
-- `UWorldSystem::InitiateRandomEvent()` schedules a one-shot timer and broadcasts the selected event through `OnUpdateRandomEvent`; `ALightBase` listens for this event and hides its light for a `Generator` event.
-- `AGeneratorMachine` also sends light updates through `OnUpdateLight`.
-- There is no C++ call site for `InitiateRandomEvent()` in the checked-in source; Blueprint wiring may invoke it.
-
+  
 ---
 
 ## Controls
@@ -159,23 +147,3 @@ HorrorGame.uproject              Unreal project and enabled plugins
 ```
 
 Gameplay logic is primarily in `Source/HorrorGame`; the `.uasset` Blueprints and `.umap` levels in `Content` provide the configured actors, UI, input mappings, and scenes. The configured editor and game startup map is `/Game/FirstPerson/Lvl_FirstPerson`.
-
----
-
-## Getting Started
-
-1. Install **Git** and **Git LFS**, then clone the repository and fetch its asset files:
-
-   ```bash
-   git clone https://github.com/ItsShahhh/SilentRadioTower.git
-   cd SilentRadioTower
-   git lfs install
-   git lfs pull
-   ```
-
-2. Install **Unreal Engine 5.8** and the C++ toolchain for your platform. The project includes Windows Visual Studio solution files; on other platforms, use the toolchain supported by your Unreal Engine installation.
-3. Open `HorrorGame.uproject` in Unreal Engine. If prompted, allow the `HorrorGame` C++ module to compile; regenerate IDE project files if your platform or engine installation requires it.
-4. Run from the Unreal Editor using the configured startup map, `/Game/FirstPerson/Lvl_FirstPerson`.
-5. To build/package, use the editor's **Platforms** menu and select your target platform and build/package action. C++ development builds can also be launched from the generated IDE project using the `HorrorGameEditor` target.
-
-> **Asset note:** Unreal `.uasset` and `.umap` files are stored with Git LFS. Without `git lfs pull`, these paths contain pointer text rather than usable editor assets.
